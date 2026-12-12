@@ -29,7 +29,7 @@ Upload the `out/` folder:
 - **Netlify** — Drag & drop `out/`, or connect the folder. Optional: enable password protection in site settings.
 - **Cloudflare Pages** — Upload assets / connect repo; build command `npm run build`, output `out`.
 - **GitHub Pages** — Publish `out/` (enable trailing slashes). 
-- **Vercel** — Import project; framework Next.js with static export already configured. Optional password protection via deployment protection.
+- **Vercel** — Import the GitHub repo. Framework Preset must be **Next.js** (this repo’s `vercel.json` sets that). Build command `npm run build`. Do not set Framework to Other: Vercel would serve `public/`, which has no homepage, and every URL returns `404 NOT_FOUND`. After changing the preset, Redeploy. Optional password protection via deployment protection.
 
 A static site has **no server-side auth** — use the host’s password / access control if you need a private link.
 
