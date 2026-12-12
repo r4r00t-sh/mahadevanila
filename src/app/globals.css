@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-forest-900: #0f2a1e;
+  --color-forest-800: #163528;
+  --color-forest-700: #1f4a35;
+  --color-forest-600: #2a5f44;
+  --color-moss-500: #5e7f4f;
+  --color-moss-400: #739566;
+  --color-sage-200: #cbd8c0;
+  --color-sage-100: #e4ebd9;
+  --color-mist-50: #f6f5ee;
+  --color-mist-100: #eeede4;
+  --color-bark-700: #5a4632;
+  --color-bark-600: #6e5740;
+  --color-clay-500: #b5703f;
+  --color-clay-600: #9a5e34;
+  --color-clay-400: #c78452;
+  --color-spice-400: #d9a441;
+  --color-spice-300: #e4b85c;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 12px 40px rgba(15, 42, 30, 0.08);
+  --shadow-lift: 0 20px 50px rgba(15, 42, 30, 0.12);
+
+  --site-max: 1760px;
+  --site-max-narrow: 1120px;
+  --site-pad: clamp(1.25rem, 5vw, 6rem);
+  --site-gap: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+@layer base {
+  :root {
+    --background: #f6f5ee;
+    --foreground: #0f2a1e;
+    --ring: #b5703f;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+    line-height: 1.7;
+    font-feature-settings: "ss01" on, "cv11" on;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-sage-200) 70%, white);
+    color: var(--color-forest-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .site-container {
+    width: 100%;
+    max-width: var(--site-max);
+    margin-inline: auto;
+    padding-inline: var(--site-pad);
+  }
+
+  .site-container--narrow {
+    max-width: var(--site-max-narrow);
+  }
+
+  .site-prose {
+    max-width: 66ch;
+  }
+
+  .site-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--site-gap);
+  }
+
+  .site-bleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+
+  .type-hero {
+    font-size: clamp(2.35rem, 9.5vw, 11.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+  }
+
+  .type-display {
+    font-size: clamp(2.25rem, 5vw, 5.5rem);
+    line-height: 1.05;
+  }
+
+  .type-section {
+    font-size: clamp(1.85rem, 3.6vw, 4.5rem);
+    line-height: 1.08;
+  }
+
+  .watermark-outline {
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--color-forest-900) 22%, transparent);
+    paint-order: stroke fill;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 0.85;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .watermark-outline--light {
+    -webkit-text-stroke-color: color-mix(in srgb, var(--color-sage-200) 24%, transparent);
+  }
+
+  .link-grow {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0 1px;
+    transition: background-size 0.35s ease;
+  }
+
+  .link-grow:hover,
+  .link-grow:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .img-zoom {
+    overflow: hidden;
+  }
+
+  .img-zoom img,
+  .img-zoom > span {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .img-zoom:hover img,
+  .img-zoom:hover > span {
+    transform: scale(1.04);
+  }
+
+  .scroll-progress {
+    transform-origin: left center;
+    transform: scaleX(var(--scroll-progress, 0));
+  }
+
+  .mist-drift {
+    animation: mist-drift 28s ease-in-out infinite alternate;
+  }
+
+  .marquee-track {
+    animation: marquee 48s linear infinite;
+  }
+
+  .firefly {
+    animation: firefly 6s ease-in-out infinite;
+  }
+
+  .rotate-slow {
+    animation: rotate-slow 36s linear infinite;
+  }
+
+  @keyframes mist-drift {
+    from {
+      transform: translate3d(-2%, 0, 0);
+      opacity: 0.35;
+    }
+    to {
+      transform: translate3d(3%, 1%, 0);
+      opacity: 0.7;
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes firefly {
+    0%,
+    100% {
+      opacity: 0.15;
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      opacity: 0.9;
+      transform: translate3d(8px, -12px, 0);
+    }
+  }
+
+  @keyframes rotate-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mist-drift,
+    .marquee-track,
+    .firefly,
+    .rotate-slow {
+      animation: none !important;
+    }
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grain {
+    position: relative;
+  }
+
+  .grain::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .light-rays {
+    background-image: radial-gradient(
+        ellipse 80% 50% at 20% 10%,
+        rgba(246, 245, 238, 0.35),
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse 60% 40% at 80% 20%,
+        rgba(217, 164, 65, 0.12),
+        transparent 50%
+      );
+  }
+
+  .prose-forest {
+    max-width: 66ch;
+    line-height: 1.75;
+    color: color-mix(in srgb, var(--color-forest-900) 85%, var(--color-bark-700));
+  }
+
+  .organic-mask {
+    border-radius: 42% 58% 48% 52% / 52% 42% 58% 48%;
+  }
+
+  .organic-arch {
+    border-radius: 48% 48% 12% 12% / 38% 38% 8% 8%;
+  }
+
+  .vignette-soft::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(15, 42, 30, 0.35) 100%);
+  }
+
+  /* react-day-picker — brand tokens */
+  .maha-daypicker {
+    --rdp-accent-color: var(--color-forest-800);
+    --rdp-accent-background-color: var(--color-sage-100);
+    --rdp-today-color: var(--color-clay-500);
+    --rdp-range_start-date-background-color: var(--color-forest-800);
+    --rdp-range_end-date-background-color: var(--color-forest-800);
+    --rdp-range_middle-background-color: var(--color-sage-100);
+    --rdp-day-height: 2.5rem;
+    --rdp-day-width: 2.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 640px;
+  }
+}

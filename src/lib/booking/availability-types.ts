@@ -1,0 +1,21 @@
+export type AvailableRoom = {
+  roomTypeId: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  description: string;
+  maxAdults: number;
+  maxChildren: number;
+  amenities: string[];
+  photos: string[];
+  isPlaceholder: boolean;
+  minStayNights: number;
+  availableUnits: number;
+  totalUnits: number;
+  nights: number;
+  pricePerNightPaise: number;
+  subtotalPaise: number;
+  soldOut: boolean;
+  overCapacity: boolean;
+  belowMinStay: boolean;
+};

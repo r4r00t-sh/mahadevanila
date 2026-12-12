@@ -1,0 +1,45 @@
+{
+  "name": "maha-devanila-ui-preview",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "npx --yes serve out -p 3010",
+    "preview:zip": "npm run build && cd out && zip -r ../maha-devanila-ui-preview.zip . && echo 'Created maha-devanila-ui-preview.zip'",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:smoke": "npx --yes playwright test tests/smoke.spec.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
+    "framer-motion": "^15.0.1",
+    "ical-generator": "^11.1.4",
+    "lucide-react": "^1.88.0",
+    "nanoid": "^6.0.2",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-day-picker": "^9.14.0",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

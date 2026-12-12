@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eeede4"/>
+      <stop offset="1" stop-color="#cbd8c0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <path d="M0 330 C200 270 380 320 560 280 S900 230 1200 290 V800 H0Z" fill="#739566" opacity="0.55"/>
+  <path d="M0 430 C220 380 420 430 640 395 S980 360 1200 410 V800 H0Z" fill="#5e7f4f"/>
+  <g fill="none" stroke="#2a5f44" stroke-width="14" stroke-linecap="round" opacity="0.75">
+    <path d="M0 500 C240 460 460 500 700 470 S1040 440 1200 470"/>
+    <path d="M0 570 C240 530 460 570 700 540 S1040 510 1200 540"/>
+    <path d="M0 640 C240 600 460 640 700 610 S1040 580 1200 610"/>
+    <path d="M0 710 C240 670 460 710 700 680 S1040 650 1200 680"/>
+  </g>
+  <g stroke="#5a4632" stroke-width="8" stroke-linecap="round">
+    <path d="M180 520 C190 420 200 320 230 220" fill="none"/>
+    <path d="M980 500 C985 400 995 300 1020 200" fill="none"/>
+  </g>
+  <g fill="#1f4a35">
+    <path d="M230 220 C180 200 130 220 100 260 C150 230 200 230 230 220Z"/>
+    <path d="M230 220 C270 180 330 180 370 210 C320 200 270 205 230 220Z"/>
+    <path d="M230 220 C220 170 240 130 280 110 C255 150 240 185 230 220Z"/>
+    <path d="M230 220 C200 250 190 300 200 340 C210 300 215 260 230 220Z"/>
+    <path d="M230 220 C280 230 320 270 330 310 C300 270 270 245 230 220Z"/>
+    <path d="M1020 200 C970 180 920 200 890 240 C940 210 990 210 1020 200Z"/>
+    <path d="M1020 200 C1060 160 1120 160 1160 190 C1110 180 1060 185 1020 200Z"/>
+    <path d="M1020 200 C1010 150 1030 110 1070 90 C1045 130 1030 165 1020 200Z"/>
+    <path d="M1020 200 C1070 210 1110 250 1120 290 C1090 250 1060 225 1020 200Z"/>
+  </g>
+  <path d="M0 740 C260 720 520 750 760 735 S1060 720 1200 740 V800 H0Z" fill="#163528"/>
+</svg>
