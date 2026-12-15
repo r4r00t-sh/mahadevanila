@@ -220,6 +220,20 @@ export default function PlanYourVisitPage() {
         intro="Keep it light, breathable, and ready for the trails and streams. Tick things off as you go — your list is saved on this device."
         className="scroll-mt-24 pt-12 md:pt-16"
       >
+        <div className="site-grid mb-12 items-start gap-y-8 md:mb-16">
+          <ForestImage
+            slot="packingFlatlay"
+            className="col-span-12 aspect-[3/2] rounded-[2rem] lg:col-span-6"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+          />
+          <div className="col-span-12 lg:col-span-5 lg:col-start-8">
+            <p className="font-display text-lg text-forest-900/70 italic">Trail kit</p>
+            <p className="mt-3 text-lg leading-relaxed text-forest-900/75">
+              Sturdy shoes, a light daypack, binoculars for the canopy — pack for streams, mist and
+              evenings by the fire.
+            </p>
+          </div>
+        </div>
         <PackingChecklist />
       </Section>
       <OrganicDivider className="bg-sage-100 text-mist-50" />

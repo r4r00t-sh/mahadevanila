@@ -9,7 +9,7 @@ const tiles: { slot: ImageSlot; ratio: string; caption: string }[] = [
   { slot: "hutExterior", ratio: "aspect-[3/4]", caption: "Bamboo huts in the forest canopy" },
   { slot: "waterfall", ratio: "aspect-[4/5]", caption: "A hidden cascade on a mountain stream" },
   { slot: "spiceWalk", ratio: "aspect-[4/3]", caption: "Spice and plantation groves" },
-  { slot: "hornbill", ratio: "aspect-square", caption: "An Indian hornbill overhead" },
+  { slot: "hornbill", ratio: "aspect-square", caption: "A Malabar giant squirrel in the canopy" },
   { slot: "campfire", ratio: "aspect-[3/4]", caption: "Evening campfire under the stars" },
   { slot: "naturalPool", ratio: "aspect-[4/3]", caption: "The natural-water swimming pool" },
   { slot: "diningMeal", ratio: "aspect-square", caption: "Traditional South Indian cooking" },

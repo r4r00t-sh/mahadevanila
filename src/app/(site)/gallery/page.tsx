@@ -14,7 +14,7 @@ const items: GalleryItem[] = [
   { slot: "waterfall", category: "water", ratio: "portrait", caption: "A hidden cascade on a mountain stream" },
   { slot: "spiceWalk", category: "estate", ratio: "landscape", caption: "Spice and plantation groves" },
   { slot: "canopyMorning", category: "stay", ratio: "landscape", caption: "Misty mornings from the huts" },
-  { slot: "hornbill", category: "forest", ratio: "square", caption: "An Indian hornbill overhead" },
+  { slot: "hornbill", category: "forest", ratio: "square", caption: "A Malabar giant squirrel in the canopy" },
   { slot: "naturalPool", category: "water", ratio: "landscape", caption: "The natural-water swimming pool" },
   { slot: "campfire", category: "evenings", ratio: "portrait", caption: "Evening campfire under the stars" },
   { slot: "diningMeal", category: "dining", ratio: "square", caption: "Traditional South Indian cooking" },
