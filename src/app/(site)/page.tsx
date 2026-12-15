@@ -74,7 +74,7 @@ export default function HomePage() {
       <OrganicDivider className="hidden bg-sage-100 text-forest-900 md:block" />
 
       <div className="hidden md:block">
-        <SoundsSection />
+        <SoundsSection audioSrc="/audio/forest-ambient.mp3" />
       </div>
       <OrganicDivider className="hidden bg-forest-900 text-mist-50 md:block" />
 
