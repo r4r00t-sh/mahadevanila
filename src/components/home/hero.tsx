@@ -98,7 +98,7 @@ export function Hero() {
         </div>
       </div>
 
-      <Container className="relative z-10 flex flex-1 flex-col justify-end pt-24 pb-16 md:pt-32 md:pb-28">
+      <Container className="relative z-10 flex flex-1 flex-col justify-end pt-[6.5rem] pb-16 md:pt-32 md:pb-28">
         <div className="grid items-end gap-6 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-7 lg:col-span-8">
             <h1>

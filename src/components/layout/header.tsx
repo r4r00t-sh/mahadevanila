@@ -340,7 +340,7 @@ export function Header() {
             : "bg-transparent text-mist-50",
         )}
       >
-        <Container className="flex h-[4.5rem] items-center justify-between gap-6 md:h-20">
+        <Container className="flex h-[5rem] items-center justify-between gap-6 md:h-[5.75rem]">
           <Wordmark onClick={closeMenu} className="shrink-0" />
 
           <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
@@ -388,7 +388,7 @@ export function Header() {
       <div
         id="mobile-menu"
         hidden={!menuOpen}
-        className="fixed inset-0 top-[4.5rem] z-[45] overflow-y-auto bg-forest-900 pb-14 text-mist-50 md:top-20 xl:hidden"
+        className="fixed inset-0 top-[5rem] z-[45] overflow-y-auto bg-forest-900 pb-14 text-mist-50 md:top-[5.75rem] xl:hidden"
       >
         <nav aria-label="Mobile" className="site-container flex min-h-full flex-col py-10">
           <ul className="space-y-1">

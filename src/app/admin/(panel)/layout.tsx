@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -10,9 +11,15 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
   return (
     <div className="md:flex">
       <aside className="bg-forest-900 px-4 py-4 md:sticky md:top-0 md:flex md:h-dvh md:w-56 md:shrink-0 md:flex-col md:py-6">
-        <Link href={adminPath()} className="mb-4 block px-3 font-display text-lg text-mist-50 md:mb-8">
-          {siteConfig.brand.name}
-          <span className="block text-xs font-normal text-mist-50/60">Team · demo</span>
+        <Link href={adminPath()} className="mb-4 block px-3 md:mb-8">
+          <Image
+            src={siteConfig.brand.logoTransparent}
+            alt={siteConfig.brand.name}
+            width={1024}
+            height={753}
+            className="h-12 w-auto object-contain"
+          />
+          <span className="mt-1 block text-xs font-normal text-mist-50/60">Team · demo</span>
         </Link>
         <AdminNav role="ADMIN" />
         <div className="mt-4 border-t border-mist-50/10 px-3 pt-4 md:mt-auto">

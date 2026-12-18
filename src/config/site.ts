@@ -17,6 +17,8 @@ export const siteConfig = {
     estateName: "Maha Devanila",
     brochureEstateAliases: ["Chengamal", "Chengamal Estate"] as const,
     legalEntity: "Mahimaha Deva Nila Gurukulam Pvt. Ltd.",
+    logo: "/images/brand/maha-devanila-logo.png",
+    logoTransparent: "/images/brand/maha-devanila-logo-transparent.png",
   },
 
   description:

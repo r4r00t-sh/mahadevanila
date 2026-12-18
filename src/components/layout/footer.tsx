@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { flattenNav, siteConfig } from "@/config/site";
@@ -27,10 +28,13 @@ export function Footer() {
       <OrganicDivider className="hidden bg-mist-50 text-forest-900 md:block" />
       <Container className="grid gap-6 pt-10 pb-8 md:grid-cols-12 md:gap-10 md:pt-24 md:pb-16">
         <div className="md:col-span-5 lg:col-span-4">
-          <p className="font-display text-[clamp(1.75rem,4vw,4rem)] leading-none">{brand.name}</p>
-          <p className="mt-2 font-display text-base text-sage-200 italic md:mt-3 md:text-lg">
-            {brand.tagline} by nature
-          </p>
+          <Image
+            src={brand.logo}
+            alt={brand.name}
+            width={1024}
+            height={753}
+            className="h-32 w-auto object-contain md:h-40"
+          />
           <p className="mt-3 text-xs text-spice-300">Design preview — sample data</p>
           <address className="mt-4 space-y-1 text-sm leading-relaxed text-mist-50/70 not-italic md:mt-8">
             <span className="block">{address.line1}</span>
