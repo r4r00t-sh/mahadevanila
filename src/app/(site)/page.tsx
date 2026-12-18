@@ -42,8 +42,7 @@ export default function HomePage() {
       <JsonLd data={lodgingBusinessJsonLd()} />
       <Hero />
 
-      {/* Booking bar between hero and intro — z-30 so intro never paints over it.
-          Mobile: light overlap + bottom padding so the CTA clears the fixed action bar. */}
+      {/* Booking bar between hero and intro — z-30 so intro never paints over it. */}
       <div className="relative z-30 -mt-8 px-[var(--site-pad)] pb-8 md:-mt-20 md:pb-0">
         <div className="mx-auto w-full max-w-[var(--site-max)]">
           <Suspense

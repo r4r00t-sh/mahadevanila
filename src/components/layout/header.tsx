@@ -38,6 +38,14 @@ const getProgress = () => cached.progress;
 const getServerFalse = () => false;
 const getServerZero = () => 0;
 
+function subscribeHeroState(onChange: () => void) {
+  const obs = new MutationObserver(onChange);
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-hero-state"] });
+  return () => obs.disconnect();
+}
+const getHeroState = () => document.documentElement.dataset.heroState ?? null;
+const getServerHeroState = () => null;
+
 function normalizePath(pathname: string) {
   return pathname.replace(/\/+$/, "") || "/";
 }
@@ -312,8 +320,11 @@ function MobileNavEntry({
 export function Header() {
   const scrolled = useSyncExternalStore(subscribeToScroll, getScrolled, getServerFalse);
   const progress = useSyncExternalStore(subscribeToScroll, getProgress, getServerZero);
+  const heroState = useSyncExternalStore(subscribeHeroState, getHeroState, getServerHeroState);
   const [menuOpen, setMenuOpen] = useState(false);
   const solid = scrolled || menuOpen;
+  const onWhiteHero = !solid && heroState === "white";
+  const onOpenHero = !solid && heroState === "open";
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
@@ -337,7 +348,10 @@ export function Header() {
           "fixed inset-x-0 top-0 z-50 transition-[background-color,color,box-shadow] duration-300",
           solid
             ? "bg-mist-50/95 text-forest-900 shadow-[0_1px_0_rgba(15,42,30,0.08)] backdrop-blur-md"
-            : "bg-transparent text-mist-50",
+            : onWhiteHero
+              ? "bg-transparent text-forest-900"
+              : "bg-transparent text-mist-50",
+          onOpenHero && "[&_img]:drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]",
         )}
       >
         <Container className="flex h-[5rem] items-center justify-between gap-6 md:h-[5.75rem]">
@@ -346,7 +360,7 @@ export function Header() {
           <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 xl:block">
             <ul className="flex items-center gap-6 text-[0.9375rem] tracking-[0.01em] xl:gap-7 2xl:gap-8">
               {siteConfig.nav.map((item) => (
-                <DesktopNavEntry key={item.label} item={item} solid={solid} />
+                <DesktopNavEntry key={item.label} item={item} solid={solid || onWhiteHero} />
               ))}
             </ul>
           </nav>

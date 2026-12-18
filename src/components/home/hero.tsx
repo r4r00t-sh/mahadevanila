@@ -1,23 +1,27 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import { Container } from "@/components/layout/container";
-import { ForestImage } from "@/components/ui/forest-image";
+import {
+  heroDefaultPlaceId,
+  heroPlaces,
+  type HeroPlace,
+} from "@/content/hero-places";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+const revealMs = 1100;
 
-function HillLayer({
-  className,
-  d,
-  fill,
-}: {
-  className?: string;
-  d: string;
-  fill: string;
-}) {
+function HillLayer({ d, fill, className }: { d: string; fill: string; className?: string }) {
   return (
     <svg
       aria-hidden
@@ -30,103 +34,279 @@ function HillLayer({
   );
 }
 
+function preloadImage(src: string) {
+  return new Promise<void>((resolve) => {
+    const img = new window.Image();
+    const done = () => resolve();
+    img.onload = () => {
+      if (typeof img.decode === "function") void img.decode().then(done, done);
+      else done();
+    };
+    img.onerror = done;
+    img.src = src;
+  });
+}
+
+type BgLayer = {
+  key: string;
+  place: HeroPlace;
+  phase: "opening" | "open" | "closing";
+  cx: string;
+  cy: string;
+};
+
+function placeById(id: string) {
+  return heroPlaces.find((p) => p.id === id) ?? heroPlaces[0]!;
+}
+
 /**
- * Hero content only. The booking bar sits *between* Hero and the next section
- * (see home page) so overflow/clipping on decorative layers cannot cut it off.
+ * Always-on photo hero with a compact circle row. Clicking a circle expands
+ * that place's photo from the circle into the full-bleed background.
  */
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const imageY = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "12%"]);
-  const hill1Y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "8%"]);
-  const hill2Y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "18%"]);
-  const hill3Y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["0%", "28%"]);
+  const rootRef = useRef<HTMLElement>(null);
+  const circleRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const busyRef = useRef(false);
+  const interactedRef = useRef(false);
+  const [activeId, setActiveId] = useState<string>(heroDefaultPlaceId);
+  const [layers, setLayers] = useState<BgLayer[]>([]);
+  const [introDone, setIntroDone] = useState(false);
+  const [captionVisible, setCaptionVisible] = useState(true);
+  const [wiggleId, setWiggleId] = useState<string | null>(null);
+  const [liveMessage, setLiveMessage] = useState("");
+  const [contentReady, setContentReady] = useState(false);
+  const liveId = useId();
+
+  const activePlace = placeById(activeId);
+
+  useEffect(() => {
+    document.documentElement.dataset.heroState = "open";
+    return () => {
+      delete document.documentElement.dataset.heroState;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onLoad = () => {
+      void Promise.all(
+        heroPlaces.filter((p) => p.id !== heroDefaultPlaceId).map((p) => preloadImage(p.src)),
+      );
+    };
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
+
+  const measureCenter = useCallback((placeId: string) => {
+    const root = rootRef.current;
+    const btn = circleRefs.current.get(placeId);
+    if (!root || !btn) return { cx: "28%", cy: "72%" };
+    const rootRect = root.getBoundingClientRect();
+    const rect = btn.getBoundingClientRect();
+    const x = ((rect.left + rect.width / 2 - rootRect.left) / rootRect.width) * 100;
+    const y = ((rect.top + rect.height / 2 - rootRect.top) / rootRect.height) * 100;
+    return { cx: `${x}%`, cy: `${y}%` };
+  }, []);
+
+  // Intro reveal from the default circle
+  useEffect(() => {
+    const place = placeById(heroDefaultPlaceId);
+    const boot = () => {
+      const { cx, cy } = measureCenter(heroDefaultPlaceId);
+      const key = `intro-${place.id}`;
+      if (reduce) {
+        setLayers([{ key, place, phase: "open", cx, cy }]);
+        setIntroDone(true);
+        setContentReady(true);
+        return;
+      }
+      setLayers([{ key, place, phase: "opening", cx, cy }]);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setLayers([{ key, place, phase: "open", cx, cy }]);
+        });
+      });
+      window.setTimeout(() => setContentReady(true), 300);
+      window.setTimeout(() => setIntroDone(true), revealMs);
+    };
+    // Wait a tick so circle refs are mounted for measure
+    const id = window.setTimeout(boot, 50);
+    return () => window.clearTimeout(id);
+  }, [measureCenter, reduce]);
+
+  useEffect(() => {
+    setCaptionVisible(false);
+    const id = window.setTimeout(() => setCaptionVisible(true), 300);
+    return () => window.clearTimeout(id);
+  }, [activePlace.caption]);
+
+  // Idle wiggle after 12s without interaction
+  useEffect(() => {
+    if (reduce) return;
+    const id = window.setTimeout(() => {
+      if (interactedRef.current) return;
+      const idx = heroPlaces.findIndex((p) => p.id === activeId);
+      const next = heroPlaces[(idx + 1) % heroPlaces.length]!;
+      setWiggleId(next.id);
+      window.setTimeout(() => setWiggleId(null), 600);
+    }, 12_000);
+    return () => window.clearTimeout(id);
+  }, [activeId, reduce]);
+
+  const openPlace = useCallback(
+    async (place: HeroPlace) => {
+      if (busyRef.current || !introDone) return;
+      if (place.id === activeId) return;
+      busyRef.current = true;
+      interactedRef.current = true;
+
+      await preloadImage(place.src);
+      const { cx, cy } = measureCenter(place.id);
+      const key = `${place.id}-${Date.now()}`;
+      const duration = reduce ? 250 : revealMs;
+
+      setLayers((prev) => {
+        const current = prev.filter((l) => l.phase === "open");
+        return [...current, { key, place, phase: "opening", cx, cy }];
+      });
+      setActiveId(place.id);
+      setLiveMessage(`Showing ${place.label}`);
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setLayers((prev) =>
+            prev.map((l) => (l.key === key ? { ...l, phase: "open" as const } : l)),
+          );
+        });
+      });
+
+      window.setTimeout(() => {
+        setLayers((prev) => prev.filter((l) => l.key === key));
+        busyRef.current = false;
+      }, duration);
+    },
+    [activeId, introDone, measureCenter, reduce],
+  );
+
+  const onCircleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const buttons = [...circleRefs.current.values()];
+    const current = buttons.findIndex((b) => b === document.activeElement);
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      buttons[(current + 1 + buttons.length) % buttons.length]?.focus();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      buttons[(current - 1 + buttons.length) % buttons.length]?.focus();
+    }
+  };
 
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: reduce ? { duration: 0 } : { duration: 1.1, delay, ease },
+    animate: contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
+    transition: reduce ? { duration: 0.25 } : { duration: 0.6, delay, ease },
   });
 
   return (
     <section
-      ref={ref}
+      ref={rootRef}
+      data-state="open"
+      data-place={activeId}
       aria-label={`${siteConfig.brand.name} ${siteConfig.brand.tagline.toLowerCase()}`}
-      className="relative isolate flex min-h-[85svh] flex-col bg-forest-900 text-mist-50 md:min-h-svh"
+      className="hero-step-in relative isolate flex min-h-[85svh] flex-col overflow-hidden bg-forest-900 text-mist-50 md:min-h-svh"
     >
-      {/* Background stack — overflow clipped here only, never on content */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <motion.div style={{ y: imageY }} className="absolute inset-x-0 -top-[8%] h-[120%]">
-          <ForestImage slot="heroCanopy" className="h-full w-full" sizes="100vw" preload />
-        </motion.div>
-        <div className="absolute inset-0 bg-linear-to-b from-forest-900/50 via-forest-900/25 to-forest-900/90" />
-
-        <div className="absolute inset-x-0 bottom-0 h-[55%] max-md:hidden">
-          <motion.div style={{ y: hill1Y }} className="absolute inset-0">
-            <HillLayer
-              fill="rgba(31,74,53,0.55)"
-              d="M0,220 C180,160 320,260 480,200 C640,140 780,240 960,190 C1140,140 1280,210 1440,170 L1440,320 L0,320 Z"
-            />
-          </motion.div>
-          <motion.div style={{ y: hill2Y }} className="absolute inset-0">
-            <HillLayer
-              fill="rgba(15,42,30,0.72)"
-              d="M0,250 C220,190 380,280 560,230 C740,180 900,270 1100,220 C1260,180 1360,240 1440,210 L1440,320 L0,320 Z"
-            />
-          </motion.div>
-          <motion.div style={{ y: hill3Y }} className="absolute inset-0">
-            <HillLayer
-              fill="rgba(15,42,30,0.92)"
-              d="M0,280 C200,240 360,300 520,270 C720,230 880,300 1080,265 C1240,240 1340,280 1440,255 L1440,320 L0,320 Z"
-            />
-          </motion.div>
-        </div>
-
-        <div className="absolute inset-0 max-md:hidden">
-          <div className="light-rays absolute inset-0" />
-          {!reduce && (
-            <>
-              <div className="mist-drift absolute inset-x-[-10%] top-[18%] h-40 bg-linear-to-r from-transparent via-mist-50/20 to-transparent blur-2xl" />
-              <div className="mist-drift absolute inset-x-[-10%] top-[42%] h-28 bg-linear-to-r from-transparent via-sage-200/15 to-transparent blur-3xl [animation-delay:-10s]" />
-              <span className="firefly absolute top-[28%] left-[18%] size-1.5 rounded-full bg-spice-300/80" />
-              <span className="firefly absolute top-[46%] left-[62%] size-1 rounded-full bg-mist-50/70 [animation-delay:-2s]" />
-              <span className="firefly absolute top-[34%] left-[78%] size-1.5 rounded-full bg-spice-300/60 [animation-delay:-4s]" />
-              <span className="firefly absolute top-[58%] left-[40%] size-1 rounded-full bg-mist-50/50 [animation-delay:-1s]" />
-            </>
+      {layers.map((layer) => (
+        <div
+          key={layer.key}
+          className={cn(
+            "hero-bg-layer",
+            reduce && "hero-bg-layer--fade",
+            layer.phase === "open" && "hero-bg-layer--open",
           )}
+          style={{ ["--reveal-x" as string]: layer.cx, ["--reveal-y" as string]: layer.cy }}
+          aria-hidden
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={layer.place.src}
+            alt=""
+            width={2000}
+            height={1333}
+            decoding={layer.place.id === heroDefaultPlaceId ? "sync" : "async"}
+            fetchPriority={layer.place.id === heroDefaultPlaceId ? "high" : "low"}
+            className={cn(
+              "hero-bg-photo",
+              layer.phase === "open" && !reduce && "hero-bg-photo--settled",
+            )}
+          />
         </div>
+      ))}
+
+      {/* Fallback base while intro boots */}
+      {layers.length === 0 && (
+        <div className="absolute inset-0 z-[1]" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={placeById(heroDefaultPlaceId).src}
+            alt=""
+            width={2000}
+            height={1333}
+            decoding="sync"
+            fetchPriority="high"
+            className="hero-bg-photo hero-bg-photo--settled h-full w-full object-cover"
+          />
+        </div>
+      )}
+
+      <div className="hero-step-in-scrim hero-step-in-scrim--visible" aria-hidden />
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[42%] max-md:h-[28%]" aria-hidden>
+        <HillLayer
+          fill="rgba(31,74,53,0.55)"
+          d="M0,220 C180,160 320,260 480,200 C640,140 780,240 960,190 C1140,140 1280,210 1440,170 L1440,320 L0,320 Z"
+        />
+        <HillLayer
+          fill="rgba(15,42,30,0.72)"
+          d="M0,250 C220,190 380,280 560,230 C740,180 900,270 1100,220 C1260,180 1360,240 1440,210 L1440,320 L0,320 Z"
+        />
+        <HillLayer
+          fill="rgba(15,42,30,0.92)"
+          d="M0,280 C200,240 360,300 520,270 C720,230 880,300 1080,265 C1240,240 1340,280 1440,255 L1440,320 L0,320 Z"
+        />
       </div>
 
-      <Container className="relative z-10 flex flex-1 flex-col justify-end pt-[6.5rem] pb-16 md:pt-32 md:pb-28">
+      <p id={liveId} className="sr-only" aria-live="polite">
+        {liveMessage}
+      </p>
+
+      <Container className="pointer-events-none relative z-10 flex flex-1 flex-col justify-end pt-[6.5rem] pb-16 md:pt-32 md:pb-28">
         <div className="grid items-end gap-6 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-7 lg:col-span-8">
             <h1>
               <motion.span
-                {...rise(0.1)}
-                className="type-hero block font-display font-light text-mist-50 [text-shadow:0_2px_40px_rgba(15,42,30,0.45)]"
+                {...rise(0)}
+                className="type-hero hero-step-in-title block font-display font-light"
               >
                 {siteConfig.brand.name}
               </motion.span>
             </h1>
-            {/* Mobile: one-line tagline under brand */}
             <motion.p
-              {...rise(0.25)}
-              className="mt-3 font-display text-lg leading-snug font-light text-mist-50/90 md:hidden"
+              {...rise(0.05)}
+              className="hero-step-in-lead mt-3 font-display text-lg leading-snug font-light md:hidden"
             >
               Escape to the Wild. Embrace the Stillness.
             </motion.p>
           </div>
           <div className="hidden md:col-span-5 md:block lg:col-span-4">
             <motion.p
-              {...rise(0.35)}
-              className="font-display text-[clamp(1.5rem,2.6vw,2.6rem)] leading-[1.15] font-light text-mist-50 [text-shadow:0_2px_24px_rgba(15,42,30,0.55)]"
+              {...rise(0.08)}
+              className="hero-step-in-lead font-display text-[clamp(1.5rem,2.6vw,2.6rem)] leading-[1.15] font-light"
             >
               Escape to the Wild. Embrace the Stillness.
             </motion.p>
             <motion.p
-              {...rise(0.55)}
-              className="site-prose mt-5 text-base leading-relaxed text-mist-50/90 md:text-lg [text-shadow:0_1px_18px_rgba(15,42,30,0.5)]"
+              {...rise(0.12)}
+              className="hero-step-in-copy site-prose mt-5 text-base leading-relaxed md:text-lg"
             >
               Step into a sanctuary of ancient trees, crisp mountain air, and unhurried mornings. Your quiet reset
               begins where the pavement ends.
@@ -134,17 +314,59 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="mt-8 mb-2 hidden items-end justify-between gap-6 text-xs tracking-wide text-mist-50/65 md:flex md:text-sm">
-          <a href="#retreat" className="group link-grow inline-flex items-center gap-3">
+        <div
+          className="pointer-events-auto hero-circles hero-circles--row"
+          role="group"
+          aria-label="Places"
+          onKeyDown={onCircleKeyDown}
+        >
+          {heroPlaces.map((place) => {
+            const pressed = activeId === place.id;
+            return (
+              <div key={place.id} className="hero-circle-wrap">
+                <button
+                  type="button"
+                  ref={(node) => {
+                    if (node) circleRefs.current.set(place.id, node);
+                    else circleRefs.current.delete(place.id);
+                  }}
+                  className={cn(
+                    "hero-circle",
+                    pressed && "hero-circle--active",
+                    wiggleId === place.id && "hero-circle--wiggle",
+                  )}
+                  aria-label={`Show ${place.label}`}
+                  aria-pressed={pressed}
+                  onPointerEnter={() => void preloadImage(place.src)}
+                  onClick={() => void openPlace(place)}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={place.thumb} alt="" className="hero-circle-img" width={400} height={400} />
+                </button>
+                <span className={cn("hero-circle-label", pressed && "hero-circle-label--active")}>
+                  {place.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="pointer-events-auto mt-6 mb-2 flex items-end justify-between gap-6 text-xs tracking-wide md:text-sm">
+          <a href="#retreat" className="hero-step-in-muted group link-grow inline-flex items-center gap-3">
             <span>Scroll to enter</span>
             <span
               aria-hidden
-              className="block h-8 w-px origin-top bg-mist-50/50 transition-transform group-hover:scale-y-125"
+              className="block h-8 w-px origin-top bg-current/50 transition-transform group-hover:scale-y-125"
             />
           </a>
-          <p className="text-right">
-            Kanyakumari district, Western Ghats
-            <span className="mt-1 block text-mist-50/45">20–30°C · Oct–Feb</span>
+          <p
+            className={cn(
+              "hero-step-in-muted hidden text-right transition-opacity duration-300 md:block",
+              captionVisible ? "opacity-100" : "opacity-0",
+            )}
+          >
+            {activePlace.caption}
+            <span className="mt-1 block opacity-70">20–30°C · Oct–Feb</span>
           </p>
         </div>
       </Container>
