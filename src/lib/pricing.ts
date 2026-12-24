@@ -72,7 +72,7 @@ function addOnTotal(addOn: MockAddOn, qty: number, guests: number, nights: numbe
   }
 }
 
-/** Pure client-side quote for the UI preview. */
+/** Quote a stay from the current hut, meal and add-on rates. */
 export function calculatePricing(input: PricingInput): PricingResult {
   const nights = nightsBetween(input.checkIn, input.checkOut);
   const room = mockRooms.find((r) => r.id === input.roomTypeId);
@@ -90,7 +90,7 @@ export function calculatePricing(input: PricingInput): PricingResult {
     lines.push({
       kind: "room",
       label: room.name,
-      detail: `${nights} night${nights === 1 ? "" : "s"} · sample rate`,
+      detail: `${nights} night${nights === 1 ? "" : "s"}`,
       totalPaise: roomSubtotal,
     });
   }

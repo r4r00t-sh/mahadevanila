@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { siteConfig } from "@/config/site";
+import { liveEmail, liveWhatsapp } from "@/lib/contact";
 import { contactSchema, type ContactInput } from "@/lib/validations/contact";
 
 type Status = "idle" | "sending" | "sent" | "failed";
@@ -46,13 +47,23 @@ export function ContactForm() {
     }
     setVerifyError(false);
     setStatus("sending");
-    // UI preview: no network — show success after client validation.
-    window.setTimeout(() => {
+    try {
+      const res = await fetch("/api/contact/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      if (!res.ok) {
+        setStatus("failed");
+        return;
+      }
       form.reset();
       setStatus("sent");
       setTurnstileToken(null);
       setTurnstileKey((k) => k + 1);
-    }, 350);
+    } catch {
+      setStatus("failed");
+    }
   }
 
   if (status === "sent") {
@@ -60,7 +71,7 @@ export function ContactForm() {
       <div role="status" className="rounded-[2rem] bg-sage-100 p-8 md:p-10">
         <h2 className="font-display text-3xl text-forest-900">Message sent</h2>
         <p className="mt-3 leading-relaxed text-forest-900/75">
-          Thank you for writing to us. (Design preview — nothing was emailed.)
+          Thank you for writing to us. We will reply as soon as we can.
         </p>
         <Button variant="outline" className="mt-6" onClick={() => setStatus("idle")}>
           Send another message
@@ -124,14 +135,26 @@ export function ContactForm() {
 
       {status === "failed" && (
         <p role="alert" className="rounded-xl bg-clay-500/10 px-4 py-3 text-sm leading-relaxed text-clay-600">
-          Your message didn&apos;t go through. Try again, or reach us on{" "}
-          <a href={`https://wa.me/${siteConfig.contact.whatsapp}`} className="underline underline-offset-2">
-            WhatsApp
-          </a>{" "}
-          or at{" "}
-          <a href={`mailto:${siteConfig.contact.email}`} className="underline underline-offset-2">
-            {siteConfig.contact.email}
-          </a>
+          Your message didn&apos;t go through. Please try again
+          {liveWhatsapp(siteConfig.contact.whatsapp) ? (
+            <>
+              , or reach us on{" "}
+              <a
+                href={`https://wa.me/${liveWhatsapp(siteConfig.contact.whatsapp)}`}
+                className="underline underline-offset-2"
+              >
+                WhatsApp
+              </a>
+            </>
+          ) : null}
+          {liveEmail(siteConfig.contact.email) ? (
+            <>
+              {liveWhatsapp(siteConfig.contact.whatsapp) ? " or at " : ", or write to "}
+              <a href={`mailto:${liveEmail(siteConfig.contact.email)}`} className="underline underline-offset-2">
+                {liveEmail(siteConfig.contact.email)}
+              </a>
+            </>
+          ) : null}
           .
         </p>
       )}

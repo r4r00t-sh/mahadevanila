@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { flattenNav, siteConfig } from "@/config/site";
+import { liveEmail, livePhone, liveWhatsapp } from "@/lib/contact";
 import { Container } from "./container";
 import { OrganicDivider } from "./organic-divider";
 
@@ -22,6 +23,9 @@ function FooterLinkGroup({ title, children }: { title: string; children: ReactNo
 export function Footer() {
   const year = new Date().getFullYear();
   const { brand, address, contact } = siteConfig;
+  const phone = livePhone(contact.phone);
+  const whatsapp = liveWhatsapp(contact.whatsapp);
+  const email = liveEmail(contact.email);
 
   return (
     <footer className="relative overflow-hidden bg-forest-900 text-mist-50">
@@ -35,7 +39,6 @@ export function Footer() {
             height={753}
             className="h-32 w-auto object-contain md:h-40"
           />
-          <p className="mt-3 text-xs text-spice-300">Design preview — sample data</p>
           <address className="mt-4 space-y-1 text-sm leading-relaxed text-mist-50/70 not-italic md:mt-8">
             <span className="block">{address.line1}</span>
             <span className="block">{address.line2}</span>
@@ -66,26 +69,39 @@ export function Footer() {
             ))}
           </FooterLinkGroup>
           <FooterLinkGroup title="Get in touch">
-            <li>
-              <a href={`tel:${contact.phone}`} className="text-mist-50/80 transition-colors hover:text-mist-50">
-                {contact.phone}
-              </a>
-            </li>
-            <li>
-              <a
-                href={`https://wa.me/${contact.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-mist-50/80 transition-colors hover:text-mist-50"
-              >
-                WhatsApp us
-              </a>
-            </li>
-            <li>
-              <a href={`mailto:${contact.email}`} className="break-all text-mist-50/80 transition-colors hover:text-mist-50">
-                {contact.email}
-              </a>
-            </li>
+            {phone && (
+              <li>
+                <a href={`tel:${phone}`} className="text-mist-50/80 transition-colors hover:text-mist-50">
+                  {phone}
+                </a>
+              </li>
+            )}
+            {whatsapp && (
+              <li>
+                <a
+                  href={`https://wa.me/${whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-mist-50/80 transition-colors hover:text-mist-50"
+                >
+                  WhatsApp us
+                </a>
+              </li>
+            )}
+            {email && (
+              <li>
+                <a href={`mailto:${email}`} className="break-all text-mist-50/80 transition-colors hover:text-mist-50">
+                  {email}
+                </a>
+              </li>
+            )}
+            {!phone && !whatsapp && !email && (
+              <li>
+                <Link href="/contact/" className="text-mist-50/80 transition-colors hover:text-mist-50">
+                  Contact form
+                </Link>
+              </li>
+            )}
           </FooterLinkGroup>
         </nav>
 

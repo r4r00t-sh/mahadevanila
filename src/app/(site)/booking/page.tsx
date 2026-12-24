@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function ManageBookingPage() {
   return (
     <>
-      <PageHero size="compact" title="Manage your booking" intro="Look up a sample booking with any reference and email." />
+      <PageHero size="compact" title="Manage your booking" intro="Enter the reference and email from your booking request." />
       <Section className="pt-10 md:pt-14">
         <ManageBookingClient />
       </Section>

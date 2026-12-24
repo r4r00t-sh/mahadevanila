@@ -1,44 +1,42 @@
- "use client";
 import Link from "next/link";
-import { DemoAction } from "@/components/demo/demo-action";
+import { BookingStatusBadge } from "@/components/admin/ui";
 import { adminPath } from "@/config/admin-path";
-import { formatINR } from "@/lib/utils";
-import { mockRooms } from "@/mock";
+import { listBookings } from "@/lib/store/bookings";
 
-export default function Page() {
+export default async function Page() {
+  const rows = (await listBookings()).filter((b) => !["CANCELLED", "DECLINED", "EXPIRED"].includes(b.status));
   return (
     <div>
-      <h1 className="font-display text-3xl text-forest-900">Availability calendar</h1>
-      <p className="mt-2 text-sm text-forest-900/60">Sample data for the design preview. Buttons are UI-only.</p>
-      
-      <div className="mt-8 overflow-x-auto rounded-2xl border border-forest-900/10">
-        <table className="min-w-[640px] w-full text-left text-sm">
-          <thead className="sticky top-0 bg-sage-100">
-            <tr>
-              <th className="p-3">Hut</th>
-              {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d) => (
-                <th key={d} className="p-3">{d}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {mockRooms.map((r) => (
-              <tr key={r.id} className="border-t border-forest-900/10">
-                <td className="p-3 font-medium">{r.name}</td>
-                {Array.from({ length: 7 }).map((_, i) => (
-                  <td key={i} className={`p-3 ${i === 3 || i === 4 ? 'bg-clay-500/15' : 'bg-white'}`}>
-                    {i === 3 || i === 4 ? 'Hold' : 'Open'}
-                  </td>
-                ))}
-              </tr>
+      <h1 className="font-display text-3xl text-forest-900">Calendar</h1>
+      <p className="mt-2 text-sm text-forest-900/60">Upcoming and current stays from live bookings.</p>
+      {rows.length === 0 ? (
+        <p className="mt-8 text-sm text-forest-900/55">No stays on the calendar yet.</p>
+      ) : (
+        <ul className="mt-8 space-y-3">
+          {rows
+            .slice()
+            .sort((a, b) => a.checkIn.localeCompare(b.checkIn))
+            .map((b) => (
+              <li
+                key={b.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-forest-900/10 px-4 py-3"
+              >
+                <div>
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
+                    {b.checkIn} → {b.checkOut}
+                    <BookingStatusBadge status={b.status} />
+                  </p>
+                  <p className="text-sm text-forest-900/65">
+                    {b.roomName} · {b.guest.name} · {b.reference}
+                  </p>
+                </div>
+                <Link href={adminPath(`/bookings/${b.id}`)} className="text-sm underline">
+                  Open
+                </Link>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
-      
-      
-      
-      
+        </ul>
+      )}
     </div>
   );
 }

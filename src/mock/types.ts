@@ -1,4 +1,4 @@
-/** Shared demo types — no Prisma. Prices are sample (paise). */
+/** Shared catalogue types. Prices are in paise. */
 
 export type MealPlan = "ROOM_ONLY" | "BREAKFAST" | "FULL_BOARD";
 export type AddOnPricingType = "PER_PERSON" | "PER_BOOKING" | "PER_NIGHT" | "PER_PERSON_PER_NIGHT";
@@ -76,6 +76,11 @@ export type MockBooking = {
   roomName: string;
   roomTypeId: string;
   mealPlan: MealPlan;
+  addOns?: Record<string, number>;
+  vehicleType?: "OWN_4WD" | "REGULAR_NEED_PICKUP";
+  arrivalTime?: string;
+  childrenAges?: number[];
+  specialRequests?: string;
   subtotalPaise: number;
   taxPaise: number;
   discountPaise: number;

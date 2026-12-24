@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GalleryGrid, type GalleryItem } from "@/components/gallery/gallery-grid";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/ui/section";
+import { getImageStore } from "@/lib/store/images";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -28,7 +29,17 @@ const items: GalleryItem[] = [
   { slot: "hutFamily", category: "stay", ratio: "portrait", caption: "Room for the whole family" },
 ];
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const extras = (await getImageStore()).extras.map(
+    (item): GalleryItem => ({
+      id: item.id,
+      src: item.src,
+      alt: item.alt,
+      category: item.category,
+      ratio: "landscape",
+      caption: item.caption,
+    }),
+  );
   return (
     <>
       <PageHero
@@ -38,7 +49,7 @@ export default function GalleryPage() {
         intro="A glimpse of the huts, streams, groves and trails that make up a stay here."
       />
       <Section className="pt-10 md:pt-14">
-        <GalleryGrid items={items} />
+        <GalleryGrid items={[...extras, ...items]} />
       </Section>
     </>
   );

@@ -12,7 +12,7 @@ type OfflinePaymentDetailsProps = {
   className?: string;
 };
 
-/** Explains how an offline booking is paid. Bank / UPI values come from settings (Sample. */
+/** Explains how an offline booking is paid. Bank / UPI values come from settings. */
 export function OfflinePaymentDetails({
   bookingMode,
   payChoice,
@@ -37,7 +37,7 @@ export function OfflinePaymentDetails({
 
       {payChoice === "PAY_AT_PROPERTY" ? (
         <p className="mt-3 leading-relaxed text-forest-900/75">
-          Pay the full amount of {formatINR(amountPaise)} at the property on arrival. Cash, UPI or card (sample).
+          Pay the full amount of {formatINR(amountPaise)} at the property on arrival. Cash, UPI or card.
         </p>
       ) : (
         <>
@@ -46,18 +46,44 @@ export function OfflinePaymentDetails({
             <strong className="font-medium text-forest-900">{formatINR(amountPaise)}</strong> within {advanceDueHours} hours
             {isRequest ? " of our confirmation" : ""} by bank transfer or UPI, using your booking reference as the remark.
           </p>
-          <dl className="mt-4 grid gap-1.5 rounded-xl bg-sage-100 px-4 py-3 text-sm text-forest-900/80 sm:grid-cols-[9rem_1fr]">
-            <dt className="text-forest-900/55">UPI</dt>
-            <dd className="font-medium">{bank.upiId}</dd>
-            <dt className="text-forest-900/55">Account name</dt>
-            <dd>{bank.accountName}</dd>
-            <dt className="text-forest-900/55">Account number</dt>
-            <dd>{bank.accountNumber}</dd>
-            <dt className="text-forest-900/55">IFSC</dt>
-            <dd>{bank.ifsc}</dd>
-            <dt className="text-forest-900/55">Bank</dt>
-            <dd>{bank.bankName}</dd>
-          </dl>
+          {bank.upiId || bank.accountNumber ? (
+            <dl className="mt-4 grid gap-1.5 rounded-xl bg-sage-100 px-4 py-3 text-sm text-forest-900/80 sm:grid-cols-[9rem_1fr]">
+              {bank.upiId && (
+                <>
+                  <dt className="text-forest-900/55">UPI</dt>
+                  <dd className="font-medium">{bank.upiId}</dd>
+                </>
+              )}
+              {bank.accountName && (
+                <>
+                  <dt className="text-forest-900/55">Account name</dt>
+                  <dd>{bank.accountName}</dd>
+                </>
+              )}
+              {bank.accountNumber && (
+                <>
+                  <dt className="text-forest-900/55">Account number</dt>
+                  <dd>{bank.accountNumber}</dd>
+                </>
+              )}
+              {bank.ifsc && (
+                <>
+                  <dt className="text-forest-900/55">IFSC</dt>
+                  <dd>{bank.ifsc}</dd>
+                </>
+              )}
+              {bank.bankName && (
+                <>
+                  <dt className="text-forest-900/55">Bank</dt>
+                  <dd>{bank.bankName}</dd>
+                </>
+              )}
+            </dl>
+          ) : (
+            <p className="mt-3 text-sm text-forest-900/70">
+              We will send bank and UPI details after we confirm your request. Please do not transfer until then.
+            </p>
+          )}
           <p className="mt-3 text-xs leading-relaxed text-forest-900/60">
             After paying, reply to our email or WhatsApp us the UTR / transaction ID so we can match it quickly.
           </p>

@@ -17,7 +17,7 @@ export function WaitlistForm({ checkIn, checkOut, adults, children }: WaitlistFo
   const [status, setStatus] = useState<"idle" | "done" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const parsed = waitlistSchema.safeParse({
@@ -34,6 +34,17 @@ export function WaitlistForm({ checkIn, checkOut, adults, children }: WaitlistFo
       setMessage(parsed.error.issues[0]?.message ?? "Check the form");
       return;
     }
+    const res = await fetch("/api/waitlist/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsed.data),
+    });
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setStatus("error");
+      setMessage(data.error ?? "Could not join the waitlist.");
+      return;
+    }
     setStatus("done");
     setMessage(null);
   }
@@ -43,7 +54,7 @@ export function WaitlistForm({ checkIn, checkOut, adults, children }: WaitlistFo
       <div className="mt-6 rounded-[1.5rem] border border-forest-900/10 bg-white p-5">
         <p className="font-display text-xl text-forest-900">You&apos;re on the waitlist</p>
         <p className="mt-2 text-sm text-forest-900/70">
-          Demo only — we didn&apos;t store this. In production we&apos;d email if a hut opens.
+          We will contact you if a hut opens for these dates.
         </p>
       </div>
     );

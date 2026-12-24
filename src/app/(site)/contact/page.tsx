@@ -6,15 +6,19 @@ import { PageHero } from "@/components/layout/page-hero";
 import { ForestImage } from "@/components/ui/forest-image";
 import { Section } from "@/components/ui/section";
 import { siteConfig } from "@/config/site";
+import { liveEmail, livePhone, liveWhatsapp } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with Maha Devanila by phone, WhatsApp, email or the contact form.",
+  description: "Get in touch with Maha Devanila about dates, getting here, or planning a stay.",
   alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
   const { contact, address, brand } = siteConfig;
+  const phone = livePhone(contact.phone);
+  const whatsapp = liveWhatsapp(contact.whatsapp);
+  const email = liveEmail(contact.email);
 
   return (
     <>
@@ -33,38 +37,44 @@ export default function ContactPage() {
 
           <aside className="col-span-12 lg:col-span-4 lg:col-start-9">
             <ul className="space-y-6">
-              <li className="flex gap-4">
-                <Phone aria-hidden className="mt-0.5 size-5 shrink-0 text-moss-500" strokeWidth={1.6} />
-                <div>
-                  <p className="text-sm text-forest-900/60">Call</p>
-                  <a href={`tel:${contact.phone}`} className="text-lg text-forest-900 hover:underline">
-                    {contact.phone}
-                  </a>
-                </div>
-              </li>
-              <li className="flex gap-4">
-                <MessageCircle aria-hidden className="mt-0.5 size-5 shrink-0 text-moss-500" strokeWidth={1.6} />
-                <div>
-                  <p className="text-sm text-forest-900/60">WhatsApp</p>
-                  <a
-                    href={`https://wa.me/${contact.whatsapp}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-lg text-forest-900 hover:underline"
-                  >
-                    Message us
-                  </a>
-                </div>
-              </li>
-              <li className="flex gap-4">
-                <Mail aria-hidden className="mt-0.5 size-5 shrink-0 text-moss-500" strokeWidth={1.6} />
-                <div>
-                  <p className="text-sm text-forest-900/60">Email</p>
-                  <a href={`mailto:${contact.email}`} className="text-lg break-all text-forest-900 hover:underline">
-                    {contact.email}
-                  </a>
-                </div>
-              </li>
+              {phone && (
+                <li className="flex gap-4">
+                  <Phone aria-hidden className="mt-0.5 size-5 shrink-0 text-moss-500" strokeWidth={1.6} />
+                  <div>
+                    <p className="text-sm text-forest-900/60">Call</p>
+                    <a href={`tel:${phone}`} className="text-lg text-forest-900 hover:underline">
+                      {phone}
+                    </a>
+                  </div>
+                </li>
+              )}
+              {whatsapp && (
+                <li className="flex gap-4">
+                  <MessageCircle aria-hidden className="mt-0.5 size-5 shrink-0 text-moss-500" strokeWidth={1.6} />
+                  <div>
+                    <p className="text-sm text-forest-900/60">WhatsApp</p>
+                    <a
+                      href={`https://wa.me/${whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-lg text-forest-900 hover:underline"
+                    >
+                      Message us
+                    </a>
+                  </div>
+                </li>
+              )}
+              {email && (
+                <li className="flex gap-4">
+                  <Mail aria-hidden className="mt-0.5 size-5 shrink-0 text-moss-500" strokeWidth={1.6} />
+                  <div>
+                    <p className="text-sm text-forest-900/60">Email</p>
+                    <a href={`mailto:${email}`} className="text-lg break-all text-forest-900 hover:underline">
+                      {email}
+                    </a>
+                  </div>
+                </li>
+              )}
               <li className="flex gap-4">
                 <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-moss-500" strokeWidth={1.6} />
                 <div>

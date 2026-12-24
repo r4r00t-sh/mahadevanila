@@ -1,18 +1,12 @@
-import { calculatePricing } from "@/lib/pricing";
-import type { MealPlan } from "@/mock";
+import { calculatePricing, type PricingInput } from "@/lib/pricing";
+import { mockRooms } from "@/mock";
 
-export type QuoteLine = {
-  kind: "room" | "meal" | "addon";
-  label: string;
-  detail: string;
-  totalPaise: number;
-};
-
-export type Quote = ReturnType<typeof calculatePricing> & {
-  roomType: { id: string; name: string };
-  mealPlan: MealPlan;
-};
-
-export async function buildQuote() {
-  throw new Error("Server quote disabled in UI preview — use calculatePricing()");
+export async function buildQuote(input: PricingInput) {
+  const room = mockRooms.find((r) => r.id === input.roomTypeId);
+  if (!room) throw new Error("Unknown hut");
+  return {
+    ...calculatePricing(input),
+    roomType: { id: room.id, name: room.name },
+    mealPlan: input.mealPlan ?? "ROOM_ONLY",
+  };
 }

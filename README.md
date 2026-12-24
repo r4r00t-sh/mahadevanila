@@ -1,62 +1,67 @@
-# Maha Devanila — UI preview (static)
+# Maha Devanila
 
-Design-only copy of the Maha Devanila site for client review. **No database, Redis, email, payments, or environment variables.** All bookings and admin actions are mock / localStorage.
+Forest retreat website with a private team panel for bookings, messages and photos.
 
-> Original project: `../MahaDevanila` (unchanged).
+The team panel is **not** at `/admin`. Direct hits to `/admin` return the normal 404. Sign-in uses a hashed password, an HTTP-only session cookie, rate limits, and same-origin checks.
+
+Bookings, payments, contact messages, waitlist entries and photo overrides are stored in **PostgreSQL**. Uploaded photos live on disk under `data/uploads/` (a Docker volume in containers).
+
+The hut catalogue still lives in code. Payment gateway checkout can be added later; the `Payment` table is already there for manual records and a future provider such as Razorpay.
 
 ## Run locally
 
 ```bash
-cd maha-devanila-ui-preview
+cp .env.example .env.local
+# fill AUTH_SECRET, ADMIN_BASE_PATH, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, DATABASE_URL
+
+# start Postgres (or point DATABASE_URL at your own server)
+cp .env.docker.example .env
+# set POSTGRES_PASSWORD and matching DATABASE_URL
+docker compose up -d db
+
 npm install
+npx prisma migrate deploy
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Build static files
+Generate secrets:
 
 ```bash
-npm run build          # writes to out/
-npm start              # serves out/ on :3000
-npm run preview:zip    # build + zip out/ for drag-and-drop hosts
+openssl rand -base64 48
+node scripts/hash-password.mjs 'choose-a-long-password'
 ```
 
-## Deploy (free, no env)
+Then open `/{ADMIN_BASE_PATH}/login/`.
 
-Upload the `out/` folder:
+## Production with Docker
 
-- **Netlify** — Drag & drop `out/`, or connect the folder. Optional: enable password protection in site settings.
-- **Cloudflare Pages** — Upload assets / connect repo; build command `npm run build`, output `out`.
-- **GitHub Pages** — Publish `out/` (enable trailing slashes). 
-- **Vercel** — Import the GitHub repo. Framework Preset must be **Next.js** (this repo’s `vercel.json` sets that). Build command `npm run build`. Do not set Framework to Other: Vercel would serve `public/`, which has no homepage, and every URL returns `404 NOT_FOUND`. After changing the preset, Redeploy. Optional password protection via deployment protection.
+```bash
+cp .env.docker.example .env
+# set POSTGRES_PASSWORD, AUTH_SECRET, ADMIN_BASE_PATH, ADMIN_EMAIL, ADMIN_PASSWORD_HASH
+docker compose up --build -d
+```
 
-A static site has **no server-side auth** — use the host’s password / access control if you need a private link.
+Compose starts Postgres, applies migrations, then runs the Next.js container on port 3000. Database files and uploaded photos persist in named volumes `pgdata` and `uploads`.
 
-## What’s mock vs real
+Health check: `GET /api/health/`.
 
-| Real (UI) | Mock / disabled |
-| --- | --- |
-| Layout, copy, animations, responsive home | Prisma / Auth.js / Redis |
-| Booking flow clicks + client pricing | Razorpay charges, webhooks |
-| Date range + guests pickers | Email sending (see `/demo/emails/`) |
-| Admin screens + toasts | Real login, OTP, passkeys |
-| `.ics` calendar download in browser | PDF invoices, cron, Turnstile |
+Set real public contact details before launch:
 
-Promo code **DEMO10** = 10% off (sample). Sold-out demo check-ins: **2026-12-24, 2026-12-25, 2026-12-31**.
+```bash
+NEXT_PUBLIC_SITE_URL="https://your-domain.example"
+NEXT_PUBLIC_PHONE="+91..."
+NEXT_PUBLIC_WHATSAPP="91..."
+NEXT_PUBLIC_EMAIL="stay@your-domain.example"
+```
 
-Admin: `/admin/login/` — any email/password. Reset demo storage from the admin sidebar.
-
-Online payment UI: `/book/?pay=online` (fake success button).
+Put a reverse proxy with TLS in front of the app container.
 
 ## Main routes
 
 **Public:** `/` `/stay/` `/about/` `/experiences/` `/dining/` `/getting-here/` `/plan-your-visit/` `/gallery/` `/contact/` `/wildlife-safety/` `/legal/*`
 
-**Booking:** `/book/` `/booking/` `/booking/confirmation/?ref=MDN-2026-DEMO01`
+**Booking:** `/book/` `/booking/` `/booking/confirmation/?ref=`
 
-**Demo:** `/demo/emails/`
-
-**Admin:** `/admin/` `/admin/bookings/` `/admin/requests/` `/admin/calendar/` `/admin/rooms/` `/admin/rates/` `/admin/add-ons/` `/admin/promos/` `/admin/payments/` `/admin/messages/` `/admin/reviews/` `/admin/settings/` `/admin/content-checklist/`
-
-`robots.txt` disallows all crawlers. Pages are `noindex`.
+**Team:** `/{ADMIN_BASE_PATH}/` after sign-in. Images: `/{ADMIN_BASE_PATH}/images/`

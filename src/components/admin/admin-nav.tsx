@@ -17,6 +17,7 @@ const LINKS: NavLink[] = [
   { href: adminPath("/rates"), label: "Rates", adminOnly: true },
   { href: adminPath("/add-ons"), label: "Add-ons", adminOnly: true },
   { href: adminPath("/promos"), label: "Promos", adminOnly: true },
+  { href: adminPath("/images"), label: "Images", adminOnly: true },
   { href: adminPath("/reviews"), label: "Reviews" },
   { href: adminPath("/messages"), label: "Messages" },
   { href: adminPath("/content-checklist"), label: "Checklist", adminOnly: true },

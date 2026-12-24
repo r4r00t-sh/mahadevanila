@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { MapPin, Plane, TrainFront, Car } from "lucide-react";
 import { Grid } from "@/components/layout/container";
 import { OrganicDivider } from "@/components/layout/organic-divider";
@@ -6,6 +7,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { buttonVariants } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { siteConfig } from "@/config/site";
+import { liveWhatsapp } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -25,7 +27,6 @@ const routeStops = [
 
 export default function GettingHerePage() {
   const { address, travel, geo } = siteConfig;
-  //.estate coordinates are placeholders until the client supplies exact pins
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${geo.estate.lat},${geo.estate.lng}`;
 
   return (
@@ -139,7 +140,6 @@ export default function GettingHerePage() {
         className="pt-12 md:pt-16"
       >
         <div className="grid gap-12 md:grid-cols-2 md:gap-[var(--site-gap)] xl:gap-x-24">
-          {/* sample brochure heading reads "Complimentary / Arranged Estate 4x4 Pickup" — confirm whether pickup is free */}
           <div className="border-t border-mist-50/15 pt-7">
             <h3 className="font-display text-2xl md:text-3xl">Estate 4x4 pickup</h3>
             <p className="mt-3 leading-relaxed text-mist-50/75">
@@ -164,14 +164,20 @@ export default function GettingHerePage() {
           <p className="max-w-[28ch] font-display text-3xl leading-[1.15] font-light text-forest-900 md:text-4xl">
             Complete privacy, zero traffic, untouched wilderness.
           </p>
-          <a
-            href={`https://wa.me/${siteConfig.contact.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ size: "lg" })}
-          >
-            Arrange your pickup on WhatsApp
-          </a>
+          {liveWhatsapp(siteConfig.contact.whatsapp) ? (
+            <a
+              href={`https://wa.me/${liveWhatsapp(siteConfig.contact.whatsapp)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ size: "lg" })}
+            >
+              Arrange your pickup on WhatsApp
+            </a>
+          ) : (
+            <Link href="/contact/" className={buttonVariants({ size: "lg" })}>
+              Arrange your pickup
+            </Link>
+          )}
         </div>
       </Section>
     </>

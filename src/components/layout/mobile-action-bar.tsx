@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
+import { livePhone, liveWhatsapp } from "@/lib/contact";
 
 const itemClass =
   "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium transition-colors";
 
 function MobileActionBarInner() {
   const pathname = usePathname();
-  const { phone, whatsapp } = siteConfig.contact;
+  const phone = livePhone(siteConfig.contact.phone);
+  const whatsapp = liveWhatsapp(siteConfig.contact.whatsapp);
   const [show, setShow] = useState(pathname !== "/");
 
   useEffect(() => {
@@ -51,21 +53,35 @@ function MobileActionBarInner() {
     >
       <ul className="flex h-full">
         <li className="flex flex-1">
-          <a href={`tel:${phone}`} className={`${itemClass} text-forest-900 active:bg-forest-900/5`}>
-            <Phone aria-hidden className="size-5" />
-            Call
-          </a>
+          {phone ? (
+            <a href={`tel:${phone}`} className={`${itemClass} text-forest-900 active:bg-forest-900/5`}>
+              <Phone aria-hidden className="size-5" />
+              Call
+            </a>
+          ) : (
+            <Link href="/contact" className={`${itemClass} text-forest-900 active:bg-forest-900/5`}>
+              <Phone aria-hidden className="size-5" />
+              Contact
+            </Link>
+          )}
         </li>
         <li className="flex flex-1">
-          <a
-            href={`https://wa.me/${whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${itemClass} text-forest-900 active:bg-forest-900/5`}
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            WhatsApp
-          </a>
+          {whatsapp ? (
+            <a
+              href={`https://wa.me/${whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${itemClass} text-forest-900 active:bg-forest-900/5`}
+            >
+              <MessageCircle aria-hidden className="size-5" />
+              WhatsApp
+            </a>
+          ) : (
+            <Link href="/contact" className={`${itemClass} text-forest-900 active:bg-forest-900/5`}>
+              <MessageCircle aria-hidden className="size-5" />
+              Write
+            </Link>
+          )}
         </li>
         <li className="flex flex-1">
           <Link href="/book" className={`${itemClass} bg-clay-500 text-mist-50 active:bg-clay-600`}>

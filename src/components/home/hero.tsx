@@ -55,15 +55,15 @@ type BgLayer = {
   cy: string;
 };
 
-function placeById(id: string) {
-  return heroPlaces.find((p) => p.id === id) ?? heroPlaces[0]!;
+function placeById(places: readonly HeroPlace[], id: string) {
+  return places.find((p) => p.id === id) ?? places[0]!;
 }
 
 /**
  * Always-on photo hero with a compact circle row. Clicking a circle expands
  * that place's photo from the circle into the full-bleed background.
  */
-export function Hero() {
+export function Hero({ places = heroPlaces }: { places?: readonly HeroPlace[] }) {
   const reduce = useReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
   const circleRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -78,7 +78,7 @@ export function Hero() {
   const [contentReady, setContentReady] = useState(false);
   const liveId = useId();
 
-  const activePlace = placeById(activeId);
+  const activePlace = placeById(places, activeId);
 
   useEffect(() => {
     document.documentElement.dataset.heroState = "open";
@@ -90,7 +90,7 @@ export function Hero() {
   useEffect(() => {
     const onLoad = () => {
       void Promise.all(
-        heroPlaces.filter((p) => p.id !== heroDefaultPlaceId).map((p) => preloadImage(p.src)),
+        places.filter((p) => p.id !== heroDefaultPlaceId).map((p) => preloadImage(p.src)),
       );
     };
     if (document.readyState === "complete") onLoad();
@@ -111,7 +111,7 @@ export function Hero() {
 
   // Intro reveal from the default circle
   useEffect(() => {
-    const place = placeById(heroDefaultPlaceId);
+    const place = placeById(places, heroDefaultPlaceId);
     const boot = () => {
       const { cx, cy } = measureCenter(heroDefaultPlaceId);
       const key = `intro-${place.id}`;
@@ -133,7 +133,7 @@ export function Hero() {
     // Wait a tick so circle refs are mounted for measure
     const id = window.setTimeout(boot, 50);
     return () => window.clearTimeout(id);
-  }, [measureCenter, reduce]);
+  }, [measureCenter, places, reduce]);
 
   useEffect(() => {
     setCaptionVisible(false);
@@ -146,13 +146,13 @@ export function Hero() {
     if (reduce) return;
     const id = window.setTimeout(() => {
       if (interactedRef.current) return;
-      const idx = heroPlaces.findIndex((p) => p.id === activeId);
-      const next = heroPlaces[(idx + 1) % heroPlaces.length]!;
+      const idx = places.findIndex((p) => p.id === activeId);
+      const next = places[(idx + 1) % places.length]!;
       setWiggleId(next.id);
       window.setTimeout(() => setWiggleId(null), 600);
     }, 12_000);
     return () => window.clearTimeout(id);
-  }, [activeId, reduce]);
+  }, [activeId, places, reduce]);
 
   const openPlace = useCallback(
     async (place: HeroPlace) => {
@@ -247,7 +247,7 @@ export function Hero() {
         <div className="absolute inset-0 z-[1]" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={placeById(heroDefaultPlaceId).src}
+            src={placeById(places, heroDefaultPlaceId).src}
             alt=""
             width={2000}
             height={1333}
@@ -320,7 +320,7 @@ export function Hero() {
           aria-label="Places"
           onKeyDown={onCircleKeyDown}
         >
-          {heroPlaces.map((place) => {
+          {places.map((place) => {
             const pressed = activeId === place.id;
             return (
               <div key={place.id} className="hero-circle-wrap">

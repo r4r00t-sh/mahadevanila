@@ -1,7 +1,7 @@
-import { findDemoBooking } from "@/lib/demo-store";
-import { mockBookings } from "@/mock";
+import { findBookingByReference } from "@/lib/store/bookings";
+import type { MockBooking } from "@/mock";
 
-export type PublicBooking = (typeof mockBookings)[number] & {
+export type PublicBooking = MockBooking & {
   paymentRoute: "offline" | "razorpay";
   advanceDuePaise: number;
   balancePaise: number;
@@ -12,7 +12,7 @@ export type PublicBooking = (typeof mockBookings)[number] & {
 };
 
 export async function findPublicBooking(reference: string): Promise<PublicBooking | null> {
-  const b = findDemoBooking(reference) ?? mockBookings[0];
+  const b = await findBookingByReference(reference);
   if (!b) return null;
   return {
     ...b,

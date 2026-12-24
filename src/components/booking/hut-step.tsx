@@ -61,9 +61,6 @@ export function HutStep({ rooms, selectedId, onSelect }: HutStepProps) {
                 <p className="mt-2 text-sm text-forest-900/75">
                   {formatINR(room.subtotalPaise)} for {nightsLabel(room.nights)}
                 </p>
-                {room.isPlaceholder && (
-                  <p className="mt-2 text-xs text-clay-600">Indicative rate sample</p>
-                )}
                 {!reason && room.availableUnits === 1 && (
                   <p className="mt-2 text-sm font-medium text-clay-600">Last hut left for these dates</p>
                 )}

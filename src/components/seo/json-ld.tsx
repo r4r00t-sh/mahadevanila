@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { liveEmail, livePhone } from "@/lib/contact";
 
 type JsonLdData = Record<string, unknown>;
 
@@ -14,13 +15,12 @@ export function JsonLd({ data }: { data: JsonLdData | JsonLdData[] }) {
 
 const absoluteUrl = (path: string) => new URL(path, siteConfig.url).toString();
 
-/** Placeholder contact values ("+91XXXXXXXXXX") must not leak into structured data. */
-const isPlaceholder = (value: string) => /x{4,}/i.test(value);
-
 /** schema.org LodgingBusiness for the home page. */
 export function lodgingBusinessJsonLd(): JsonLdData {
   const { brand, address, contact, geo, booking } = siteConfig;
   const sameAs = Object.values(contact.social).filter(Boolean);
+  const phone = livePhone(contact.phone);
+  const email = liveEmail(contact.email);
 
   return {
     "@context": "https://schema.org",
@@ -31,8 +31,8 @@ export function lodgingBusinessJsonLd(): JsonLdData {
     description: siteConfig.description,
     url: absoluteUrl("/"),
     image: absoluteUrl("/opengraph-image"),
-    ...(isPlaceholder(contact.phone) ? {} : { telephone: contact.phone }),
-    email: contact.email,
+    ...(phone ? { telephone: phone } : {}),
+    ...(email ? { email } : {}),
     address: {
       "@type": "PostalAddress",
       streetAddress: `${address.line1}, ${address.line2}`,
@@ -47,7 +47,7 @@ export function lodgingBusinessJsonLd(): JsonLdData {
     checkinTime: booking.checkInTime,
     checkoutTime: booking.checkOutTime,
     currenciesAccepted: booking.currency,
-    paymentAccepted: "Credit Card, Debit Card, UPI, Net Banking",
+    paymentAccepted: "UPI, Bank Transfer, Cash",
     petsAllowed: false,
     amenityFeature: [
       { "@type": "LocationFeatureSpecification", name: "Handcrafted bamboo huts", value: true },

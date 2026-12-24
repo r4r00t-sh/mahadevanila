@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Confirm, LegalPage } from "@/components/layout/legal-page";
+import { LegalPage } from "@/components/layout/legal-page";
 
 export const metadata: Metadata = {
   title: "Cancellation & Refund Policy",
@@ -14,44 +14,35 @@ export default function CancellationPage() {
       intro="What happens if your plans change. Please read this before you book."
     >
       <h2>1. Cancelling your booking</h2>
-      <p>To cancel, email us with your booking reference. The cancellation date is the date we receive your email.</p>
-      <ul>
-        <li>
-          Cancelled <Confirm>N</Confirm> days or more before check-in: <Confirm>refund amount</Confirm>
-        </li>
-        <li>
-          Cancelled between <Confirm>N</Confirm> and <Confirm>M</Confirm> days before check-in:{" "}
-          <Confirm>refund amount</Confirm>
-        </li>
-        <li>
-          Cancelled less than <Confirm>M</Confirm> days before check-in, or no-show: <Confirm>refund amount</Confirm>
-        </li>
-      </ul>
       <p>
-        <Confirm>whether deposits are refundable, and any processing fee retained</Confirm>
+        To cancel, write to us with your booking reference. The cancellation date is the date we receive your
+        message. Refunds depend on how close the cancellation is to check-in and on amounts already paid. We will
+        confirm the refund, if any, in writing after we receive the request.
+      </p>
+      <p>
+        A stay that has not yet been confirmed by us can be withdrawn without charge. After confirmation, any
+        deposit already paid is reviewed against the notice you give and the costs already incurred for the stay.
       </p>
 
       <h2>2. Changing your dates</h2>
       <p>
-        <Confirm>date change policy — notice period, number of changes allowed, rate differences</Confirm>
+        Date changes are subject to availability. Tell us as early as you can. If the new dates cost more or less
+        than the original stay, we will confirm the revised amount before we update the booking.
       </p>
 
       <h2>3. Early departure</h2>
-      <p>
-        <Confirm>refund position for unused nights</Confirm>
-      </p>
+      <p>Unused nights after an early departure are not refunded unless we agree otherwise in writing.</p>
 
       <h2>4. Cancellations by us</h2>
       <p>
         If we must cancel your booking — for example because heavy rain, landslides or official orders make the 4x4
-        trail unsafe — we will offer new dates or a full refund of amounts paid.{" "}
-        <Confirm>confirm this commitment and scope</Confirm>
+        trail unsafe — we will offer new dates or a full refund of amounts paid for the cancelled stay.
       </p>
 
       <h2>5. How refunds are paid</h2>
       <p>
-        Approved refunds are returned to the original payment method through Razorpay within{" "}
-        <Confirm>N</Confirm> business days of approval. Your bank may take additional time to credit the amount.
+        Approved refunds are returned by bank transfer or UPI to the account you used, or by another method we agree
+        with you. Your bank may take additional time to credit the amount.
       </p>
     </LegalPage>
   );

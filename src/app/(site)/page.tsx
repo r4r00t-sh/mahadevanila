@@ -8,7 +8,6 @@ import { DiningTeaser } from "@/components/home/dining-teaser";
 import { ExperienceMarquee } from "@/components/home/experience-marquee";
 import { ExperienceStrip } from "@/components/home/experience-strip";
 import { GalleryTeaser } from "@/components/home/gallery-teaser";
-import { GuestVoices } from "@/components/home/guest-voices";
 import { Hero } from "@/components/home/hero";
 import { IntroRetreat } from "@/components/home/intro-retreat";
 import { JourneyTrail } from "@/components/home/journey-trail";
@@ -30,17 +29,19 @@ import { OrganicDivider } from "@/components/layout/organic-divider";
 import { JsonLd, lodgingBusinessJsonLd } from "@/components/seo/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
+import { resolveHeroPlaces } from "@/lib/store/images";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const hero = await resolveHeroPlaces();
   return (
     <>
       <JsonLd data={lodgingBusinessJsonLd()} />
-      <Hero />
+      <Hero places={hero} />
 
       {/* Booking bar between hero and intro — z-30 so intro never paints over it. */}
       <div className="relative z-30 -mt-8 px-[var(--site-pad)] pb-8 md:-mt-20 md:pb-0">
@@ -141,10 +142,6 @@ export default function HomePage() {
         <GalleryTeaser />
       </div>
       <MobileGalleryGrid />
-
-      <div className="hidden md:block">
-        <GuestVoices />
-      </div>
 
       <ClosingCta />
     </>

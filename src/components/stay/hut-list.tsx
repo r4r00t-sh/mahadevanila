@@ -47,7 +47,7 @@ export function HutList() {
               ))}
             </ul>
             <p className="mt-6 text-sm text-forest-900/60">
-              From {formatINR(hut.basePricePaise)} / night · sample rate · up to {hut.maxAdults} adults
+              From {formatINR(hut.basePricePaise)} / night · up to {hut.maxAdults} adults
               {hut.maxChildren ? `, ${hut.maxChildren} children` : ""}
             </p>
             <Link href="/book/" className={cn(buttonVariants({ variant: "outline" }), "mt-6")}>

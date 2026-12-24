@@ -2,14 +2,25 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { PrintButton } from "@/components/booking/print-button";
 import { buttonVariants } from "@/components/ui/button";
-import { findDemoBooking } from "@/lib/demo-store";
 import { formatINR, cn } from "@/lib/utils";
 import { mockSettings } from "@/mock";
 
-function downloadIcs(booking: NonNullable<ReturnType<typeof findDemoBooking>>) {
+type Confirmation = {
+  reference: string;
+  status: string;
+  checkIn: string;
+  checkOut: string;
+  roomName: string;
+  adults: number;
+  children: number;
+  totalPaise: number;
+  guestFirstName: string;
+};
+
+function downloadIcs(booking: Confirmation) {
   const dt = (iso: string, time: string) => {
     const [h, m] = time.split(":").map(Number);
     const d = new Date(`${iso}T00:00:00`);
@@ -19,14 +30,14 @@ function downloadIcs(booking: NonNullable<ReturnType<typeof findDemoBooking>>) {
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-MahaDevanila Demo-EN",
+    "PRODID:-MahaDevanila-EN",
     "BEGIN:VEVENT",
-    `UID:${booking.reference}@mahadevanila.demo`,
+    `UID:${booking.reference}@mahadevanila`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
     `DTSTART:${dt(booking.checkIn, mockSettings.checkInTime)}`,
     `DTEND:${dt(booking.checkOut, mockSettings.checkOutTime)}`,
     `SUMMARY:Stay at Maha Devanila (${booking.reference})`,
-    `DESCRIPTION:Sample calendar event for design preview. Hut: ${booking.roomName}`,
+    `DESCRIPTION:Hut: ${booking.roomName}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -41,11 +52,31 @@ function downloadIcs(booking: NonNullable<ReturnType<typeof findDemoBooking>>) {
 
 export function ConfirmationClient() {
   const params = useSearchParams();
-  const ref = params.get("ref") || "MDN-2026-DEMO01";
-  const booking = useMemo(() => findDemoBooking(ref), [ref]);
+  const ref = params.get("ref") || "";
+  const [booking, setBooking] = useState<Confirmation | null>(null);
+  const [missing, setMissing] = useState(false);
 
+  useEffect(() => {
+    if (!ref) {
+      setMissing(true);
+      return;
+    }
+    void fetch(`/api/booking/confirmation/?ref=${encodeURIComponent(ref)}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          setMissing(true);
+          return;
+        }
+        setBooking((await res.json()) as Confirmation);
+      })
+      .catch(() => setMissing(true));
+  }, [ref]);
+
+  if (missing) {
+    return <p>No request found for that reference.</p>;
+  }
   if (!booking) {
-    return <p>No sample booking found.</p>;
+    return <p>Loading confirmation…</p>;
   }
 
   return (
@@ -53,10 +84,10 @@ export function ConfirmationClient() {
       <div className="col-span-12 lg:col-span-7">
         <p className="text-sm tracking-wide text-moss-500 uppercase">Reference {booking.reference}</p>
         <h2 className="mt-3 font-display text-3xl text-forest-900 md:text-4xl">
-          Thank you, {booking.guest.name.split(" ")[0]}. Your request is in.
+          Thank you, {booking.guestFirstName}. We have your request.
         </h2>
         <p className="mt-4 leading-relaxed text-forest-900/75">
-          This is a design-preview confirmation — nothing was charged or emailed. Status: {booking.status}.
+          Our team will contact you on the phone or email you provided to confirm the hut and arrange payment.
         </p>
         <dl className="mt-8 grid gap-4 rounded-[2rem] bg-sage-100 p-6 text-sm sm:grid-cols-2">
           <div>
@@ -76,18 +107,15 @@ export function ConfirmationClient() {
             </dd>
           </div>
           <div>
-            <dt className="text-forest-900/55">Total (sample)</dt>
+            <dt className="text-forest-900/55">Total</dt>
             <dd>{formatINR(booking.totalPaise)}</dd>
           </div>
         </dl>
         <div className="mt-8 flex flex-wrap gap-3">
           <PrintButton />
           <button type="button" className={cn(buttonVariants({ variant: "outline" }))} onClick={() => downloadIcs(booking)}>
-            Add to calendar
+            Save dates
           </button>
-          <Link href="/demo/emails/" className={cn(buttonVariants({ variant: "outline" }))}>
-            Email preview
-          </Link>
           <Link href="/booking/" className={cn(buttonVariants({ variant: "outline" }))}>
             Manage booking
           </Link>

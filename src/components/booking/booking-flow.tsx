@@ -11,30 +11,23 @@ import { GuestStep } from "./guest-step";
 import { HutStep } from "./hut-step";
 import { MobileFlowBar } from "./mobile-flow-bar";
 import { ReviewStep } from "./review-step";
-import type { CheckoutConfig } from "@/lib/booking/offline-payment";
 import type { ExtrasSelection, FlowAddOn, FlowRoom, FlowSearch, FlowSettings } from "./types";
 
 type Step = "hut" | "extras" | "guest" | "review";
-
-function reviewLabel(checkout: CheckoutConfig) {
-  if (checkout.provider === "razorpay") return "Review & pay";
-  return checkout.bookingMode === "REQUEST" ? "Review & request" : "Review & confirm";
-}
 
 type BookingFlowProps = {
   search: FlowSearch;
   rooms: FlowRoom[];
   addOns: FlowAddOn[];
   settings: FlowSettings;
-  checkout: CheckoutConfig;
 };
 
-export function BookingFlow({ search, rooms, addOns, settings, checkout }: BookingFlowProps) {
+export function BookingFlow({ search, rooms, addOns, settings }: BookingFlowProps) {
   const STEPS: { id: Step; label: string }[] = [
     { id: "hut", label: "Hut" },
     { id: "extras", label: "Meals & extras" },
     { id: "guest", label: "Your details" },
-    { id: "review", label: reviewLabel(checkout) },
+    { id: "review", label: "Review & send" },
   ];
   const [step, setStep] = useState<Step>("hut");
   const [roomTypeId, setRoomTypeId] = useState<string | null>(null);
@@ -120,7 +113,7 @@ export function BookingFlow({ search, rooms, addOns, settings, checkout }: Booki
         {step === "hut" && "Choose your hut"}
         {step === "extras" && "Meals & experiences"}
         {step === "guest" && "Guest & arrival details"}
-        {step === "review" && reviewLabel(checkout).replace("&", "and")}
+        {step === "review" && "Review and send"}
       </h2>
 
       {step !== "review" && (
@@ -198,8 +191,6 @@ export function BookingFlow({ search, rooms, addOns, settings, checkout }: Booki
           roomTypeId={roomTypeId}
           extras={extras}
           guest={guest}
-          settings={settings}
-          checkout={checkout}
           onBack={() => go("guest")}
           onEdit={go}
         />

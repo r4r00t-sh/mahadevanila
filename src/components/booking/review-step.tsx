@@ -1,44 +1,27 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { formatStayDate } from "@/lib/booking/dates";
-import { guestsLabel, MEAL_PLAN_LABELS, nightsLabel } from "@/lib/booking/labels";
-import {
-  PAY_CHOICE_LABELS,
-  type CheckoutConfig,
-  type OfflinePayChoice,
-} from "@/lib/booking/offline-payment";
-import { saveDemoBooking } from "@/lib/demo-store";
+import { guestsLabel, MEAL_PLAN_LABELS, nightsLabel, VEHICLE_LABELS } from "@/lib/booking/labels";
 import { calculatePricing } from "@/lib/pricing";
-import { cn, formatINR } from "@/lib/utils";
+import { formatINR } from "@/lib/utils";
 import type { GuestDetails } from "@/lib/validations/booking";
 import { mockRooms } from "@/mock";
-import { OfflinePaymentDetails } from "./offline-payment-details";
-import type { ExtrasSelection, FlowSearch, FlowSettings } from "./types";
+import type { ExtrasSelection, FlowSearch } from "./types";
 
 type ReviewStepProps = {
   search: FlowSearch;
   roomTypeId: string;
   extras: ExtrasSelection;
   guest: GuestDetails;
-  settings: FlowSettings;
-  checkout: CheckoutConfig;
   onBack: () => void;
   onEdit: (step: "hut" | "extras" | "guest") => void;
 };
 
-export function ReviewStep({ search, roomTypeId, extras, guest, settings, checkout, onBack, onEdit }: ReviewStepProps) {
+export function ReviewStep({ search, roomTypeId, extras, guest, onBack, onEdit }: ReviewStepProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const forceOnline = searchParams.get("pay") === "online" || checkout.provider === "razorpay";
-  const offline = !forceOnline;
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState("");
-  const [payChoice, setPayChoice] = useState<OfflinePayChoice>("BANK_TRANSFER");
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,56 +36,47 @@ export function ReviewStep({ search, roomTypeId, extras, guest, settings, checko
         children: search.children,
         mealPlan: extras.mealPlan,
         addOnQuantities: extras.addOns,
-        promoCode: appliedPromo || undefined,
       }),
-    [roomTypeId, search, extras, appliedPromo],
+    [roomTypeId, search, extras],
   );
 
-  function applyPromo() {
-    const next = promoInput.trim().toUpperCase();
-    setAppliedPromo(next);
-    const check = calculatePricing({
-      roomTypeId,
-      checkIn: search.checkIn,
-      checkOut: search.checkOut,
-      adults: search.adults,
-      children: search.children,
-      mealPlan: extras.mealPlan,
-      addOnQuantities: extras.addOns,
-      promoCode: next,
-    });
-    setError(check.promoError);
-  }
-
-  function confirm() {
+  async function confirm() {
     setWorking(true);
     setError(null);
-    const reference = `MDN-2026-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-    saveDemoBooking({
-      id: `demo-${reference}`,
-      reference,
-      status: offline ? "REQUESTED" : "CONFIRMED",
-      paymentStatus: offline ? "UNPAID" : "PARTIAL",
-      checkIn: search.checkIn,
-      checkOut: search.checkOut,
-      adults: search.adults,
-      children: search.children,
-      guest: { name: guest.name, email: guest.email, phone: guest.phone },
-      roomName: room?.name ?? "Hut",
-      roomTypeId,
-      mealPlan: extras.mealPlan,
-      subtotalPaise: pricing.subtotalPaise,
-      taxPaise: pricing.taxPaise,
-      discountPaise: pricing.discountPaise,
-      totalPaise: pricing.totalPaise,
-      amountPaidPaise: offline ? 0 : pricing.depositPaise,
-      depositPaise: pricing.depositPaise,
-      createdAt: new Date().toISOString(),
-      notes: offline ? `Demo offline · ${payChoice}` : "Demo online (fake Razorpay success)",
-    });
-    setTimeout(() => {
-      router.push(`/booking/confirmation/?ref=${encodeURIComponent(reference)}`);
-    }, 400);
+    try {
+      const res = await fetch("/api/booking/create/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          checkIn: search.checkIn,
+          checkOut: search.checkOut,
+          adults: search.adults,
+          children: search.children,
+          roomTypeId,
+          mealPlan: extras.mealPlan,
+          addOns: extras.addOns,
+          guest: {
+            name: guest.name,
+            email: guest.email,
+            phone: guest.phone,
+            vehicleType: guest.vehicleType,
+            arrivalTime: guest.arrivalTime,
+            childrenAges: guest.childrenAges,
+            specialRequests: guest.specialRequests,
+          },
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { reference?: string; error?: string };
+      if (!res.ok || !data.reference) {
+        setError(data.error ?? "Could not send the booking request.");
+        setWorking(false);
+        return;
+      }
+      router.push(`/booking/confirmation/?ref=${encodeURIComponent(data.reference)}`);
+    } catch {
+      setError("Could not send the booking request.");
+      setWorking(false);
+    }
   }
 
   return (
@@ -110,6 +84,10 @@ export function ReviewStep({ search, roomTypeId, extras, guest, settings, checko
       <div className="col-span-12 lg:col-span-7">
         <div className="rounded-[2rem] border border-forest-900/10 bg-white p-6 md:p-8">
           <h3 className="font-display text-2xl text-forest-900">Review your stay</h3>
+          <p className="mt-3 leading-relaxed text-forest-900/75">
+            Send this request and we will contact you on the phone or email below to confirm the hut and arrange the
+            rest of the stay, including payment.
+          </p>
           <dl className="mt-6 grid gap-4 text-sm text-forest-900/80">
             <div className="flex justify-between gap-4">
               <dt>Dates</dt>
@@ -150,79 +128,23 @@ export function ReviewStep({ search, roomTypeId, extras, guest, settings, checko
               <dd className="text-right">
                 {guest.name}
                 <span className="block text-forest-900/55">{guest.email}</span>
+                <span className="block text-forest-900/55">{guest.phone}</span>
               </dd>
             </div>
-          </dl>
-
-          <div className="mt-8 border-t border-forest-900/10 pt-6">
-            <Label htmlFor="promo">Promo code</Label>
-            <div className="mt-2 flex gap-2">
-              <Input
-                id="promo"
-                value={promoInput}
-                onChange={(e) => setPromoInput(e.target.value)}
-                placeholder="DEMO10"
-                className="uppercase"
-              />
-              <Button type="button" variant="outline" onClick={applyPromo}>
-                Apply
-              </Button>
+            <div className="flex justify-between gap-4">
+              <dt>Arrival</dt>
+              <dd className="text-right">
+                {VEHICLE_LABELS[guest.vehicleType]}
+                {guest.arrivalTime ? <span className="block text-forest-900/55">{guest.arrivalTime}</span> : null}
+              </dd>
             </div>
-            <p className="mt-2 text-xs text-forest-900/55">Try sample code DEMO10 for 10% off.</p>
-          </div>
-
-          {offline ? (
-            <div className="mt-8 space-y-3">
-              <p className="text-sm font-medium text-forest-900">How would you like to pay? (sample)</p>
-              {(checkout.provider === "offline" ? checkout.payChoices : (["BANK_TRANSFER", "PAY_AT_PROPERTY"] as const)).map(
-                (choice) => (
-                  <label
-                    key={choice}
-                    className={cn(
-                      "flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3",
-                      payChoice === choice ? "border-forest-800 bg-sage-100" : "border-forest-900/10",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="payChoice"
-                      checked={payChoice === choice}
-                      onChange={() => setPayChoice(choice)}
-                    />
-                    <span>{PAY_CHOICE_LABELS[choice]}</span>
-                  </label>
-                ),
-              )}
-              {payChoice === "BANK_TRANSFER" && checkout.provider === "offline" && (
-                <div className="mt-4">
-                  <OfflinePaymentDetails
-                    bookingMode={checkout.bookingMode}
-                    payChoice={payChoice}
-                    amountPaise={pricing.depositPaise}
-                    isDeposit
-                    bank={checkout.bank}
-                    holdHoursOffline={checkout.holdHoursOffline}
-                    advanceDueHours={checkout.advanceDueHours}
-                  />
-                </div>
-              )}
-              <p className="text-xs text-forest-900/55">
-                Offline / request mode sample. Add <code className="rounded bg-sage-100 px-1">?pay=online</code> to
-                preview the Razorpay-style screen.
-              </p>
-            </div>
-          ) : (
-            <div className="mt-8 rounded-[1.5rem] border border-dashed border-clay-500/40 bg-clay-500/5 p-5">
-              <h4 className="font-display text-xl text-forest-900">Pay online with Razorpay</h4>
-              <p className="mt-2 text-sm text-forest-900/70">
-                Visual sample only — no payment is taken. Deposit due: {formatINR(pricing.depositPaise)}.
-              </p>
-              <div className="mt-4 rounded-xl bg-white p-4 text-sm text-forest-900/70">
-                <p className="font-medium text-forest-900">Razorpay Checkout (mock)</p>
-                <p className="mt-1">Order · sample_preview · INR</p>
+            {guest.specialRequests ? (
+              <div className="flex justify-between gap-4">
+                <dt>Notes</dt>
+                <dd className="max-w-[28ch] text-right">{guest.specialRequests}</dd>
               </div>
-            </div>
-          )}
+            ) : null}
+          </dl>
 
           {error && (
             <p role="alert" className="mt-4 text-sm text-clay-600">
@@ -235,7 +157,7 @@ export function ReviewStep({ search, roomTypeId, extras, guest, settings, checko
               Back
             </Button>
             <Button size="lg" onClick={confirm} disabled={working}>
-              {working ? "Saving…" : offline ? "Submit request" : "Fake pay & confirm"}
+              {working ? "Sending…" : "Send booking request"}
             </Button>
           </div>
         </div>
@@ -243,8 +165,8 @@ export function ReviewStep({ search, roomTypeId, extras, guest, settings, checko
 
       <aside className="col-span-12 lg:col-span-5">
         <div className="rounded-[2rem] bg-sage-100 p-6 md:p-8">
-          <h3 className="font-display text-2xl text-forest-900">Price breakdown</h3>
-          <p className="mt-1 text-xs text-forest-900/55">Sample rates for design preview</p>
+          <h3 className="font-display text-2xl text-forest-900">Indicative price</h3>
+          <p className="mt-1 text-xs text-forest-900/55">Hut, meals, extras and GST. We confirm the final amount when we contact you.</p>
           <ul className="mt-5 space-y-3 text-sm">
             {pricing.lines.map((line) => (
               <li key={`${line.kind}-${line.label}`} className="flex justify-between gap-3">
@@ -260,9 +182,6 @@ export function ReviewStep({ search, roomTypeId, extras, guest, settings, checko
             <span>Total</span>
             <span>{formatINR(pricing.totalPaise)}</span>
           </div>
-          <p className="mt-2 text-sm text-forest-900/65">
-            Advance ({settings.depositPercent}%): {formatINR(pricing.depositPaise)}
-          </p>
         </div>
       </aside>
     </div>

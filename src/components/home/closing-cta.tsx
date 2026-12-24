@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { liveWhatsapp } from "@/lib/contact";
 
 // Fixed positions so the field renders identically on server and client
 const fireflies = [
@@ -72,14 +73,20 @@ export function ClosingCta() {
             <Link href="/book" className={buttonVariants({ size: "lg" })}>
               Check availability
             </Link>
-            <a
-              href={`https://wa.me/${siteConfig.contact.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonVariants({ variant: "outline", size: "lg" })}
-            >
-              Ask us on WhatsApp
-            </a>
+            {liveWhatsapp(siteConfig.contact.whatsapp) ? (
+              <a
+                href={`https://wa.me/${liveWhatsapp(siteConfig.contact.whatsapp)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Ask us on WhatsApp
+              </a>
+            ) : (
+              <Link href="/contact" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                Ask us
+              </Link>
+            )}
           </div>
         </div>
       </Container>

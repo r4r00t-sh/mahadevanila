@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BookingBar, type BookingSearch } from "@/components/booking/booking-bar";
 import { BookingFlow } from "@/components/booking/booking-flow";
 import type { FlowAddOn, FlowSettings } from "@/components/booking/types";
 import { WaitlistForm } from "@/components/booking/waitlist-form";
-import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
-import { searchMockAvailability } from "@/lib/booking/mock-availability";
+import type { AvailableRoom } from "@/lib/booking/availability-types";
 import { formatStayDate, isDateOnly } from "@/lib/booking/dates";
 import { guestsLabel, nightsLabel } from "@/lib/booking/labels";
-import { offlineCheckoutConfig, onlineCheckoutConfig } from "@/lib/booking/offline-payment";
 import { mockAddOns, mockSettings } from "@/mock";
 import { searchSchema } from "@/lib/validations/booking";
 import { differenceInCalendarDays, parseISO } from "date-fns";
@@ -66,9 +64,31 @@ function BeforeYouBook() {
 export function BookClient() {
   const params = useSearchParams();
   const partial = parseSearch(params);
-  const payOnline = params.get("pay") === "online";
   const candidate = { adults: 2, children: 0, ...partial };
   const parsed = partial.checkIn && partial.checkOut ? searchSchema.safeParse(candidate) : null;
+  const [rooms, setRooms] = useState<AvailableRoom[] | null>(null);
+  const searchKey = parsed?.success
+    ? `${parsed.data.checkIn}:${parsed.data.checkOut}:${parsed.data.adults}:${parsed.data.children}`
+    : "";
+
+  useEffect(() => {
+    if (!parsed?.success) {
+      setRooms(null);
+      return;
+    }
+    const q = new URLSearchParams({
+      checkIn: parsed.data.checkIn,
+      checkOut: parsed.data.checkOut,
+      adults: String(parsed.data.adults),
+      children: String(parsed.data.children),
+    });
+    void fetch(`/api/booking/search/?${q.toString()}`)
+      .then(async (res) => {
+        const data = (await res.json()) as { rooms?: AvailableRoom[] };
+        setRooms(data.rooms ?? []);
+      })
+      .catch(() => setRooms([]));
+  }, [searchKey]);
 
   const addOns: FlowAddOn[] = useMemo(
     () =>
@@ -111,7 +131,14 @@ export function BookClient() {
 
   const search = parsed.data;
   const nights = differenceInCalendarDays(parseISO(search.checkOut), parseISO(search.checkIn));
-  const rooms = searchMockAvailability(search);
+  if (!rooms) {
+    return (
+      <>
+        <BookingBar defaultValues={search} />
+        <p className="mt-12 text-forest-900/70">Checking availability…</p>
+      </>
+    );
+  }
   const settings: FlowSettings = {
     depositPercent: mockSettings.depositPercent,
     holdMinutes: mockSettings.holdMinutes,
@@ -120,7 +147,6 @@ export function BookClient() {
     checkOutTime: mockSettings.checkOutTime,
     contactWhatsapp: mockSettings.contactWhatsapp,
   };
-  const checkout = payOnline ? onlineCheckoutConfig() : offlineCheckoutConfig(mockSettings);
   const bookable = rooms.some((r) => !r.soldOut && !r.overCapacity && !r.belowMinStay);
   const fitting = rooms.filter((r) => !r.overCapacity);
   const soldOut = fitting.length > 0 && fitting.every((r) => r.soldOut);
@@ -138,20 +164,18 @@ export function BookClient() {
         {!bookable && (
           <div className="site-prose mt-6 rounded-[2rem] bg-sage-100 p-6">
             <p className="leading-relaxed text-forest-900/80">
-              No hut fits these dates and party size in this demo. Try other dates — 24–25 Dec and 31 Dec are marked
-              sold out so you can see the empty state.
+              No hut is available for these dates and party size. Try other dates, or join the waitlist.
             </p>
             {soldOut && <WaitlistForm {...search} />}
           </div>
         )}
         <div className="mt-10">
           <BookingFlow
-            key={`${search.checkIn}:${search.checkOut}:${search.adults}:${search.children}:${payOnline}`}
+            key={`${search.checkIn}:${search.checkOut}:${search.adults}:${search.children}`}
             search={search}
             rooms={rooms}
             addOns={addOns}
             settings={settings}
-            checkout={checkout}
           />
         </div>
       </div>

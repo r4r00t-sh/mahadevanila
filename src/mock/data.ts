@@ -8,8 +8,6 @@ import type {
   MockSettings,
 } from "./types";
 
-/** Sample rates — clearly demo, not live. */
-
 export const mockSettings: MockSettings = {
   gstRatePercent: 12,
   depositPercent: 50,
@@ -18,18 +16,18 @@ export const mockSettings: MockSettings = {
   advanceDueHours: 48,
   checkInTime: "14:00",
   checkOutTime: "11:00",
-  contactWhatsapp: "919876543210",
-  contactPhone: "+91 98765 43210",
-  contactEmail: "stay@mahadevanila.example",
+  contactWhatsapp: "",
+  contactPhone: "",
+  contactEmail: "",
   onlineBookingEnabled: true,
   bookingMode: "REQUEST",
   offlinePayOption: "BOTH",
-  bankAccountName: "Sample Estate Account",
-  bankAccountNumber: "XXXX1234567890",
-  bankIfsc: "SBIN0000000",
-  bankName: "Sample Bank of India",
-  upiId: "mahadevanila@sample",
-  gstin: "33AAAAA0000A1Z5",
+  bankAccountName: "",
+  bankAccountNumber: "",
+  bankIfsc: "",
+  bankName: "",
+  upiId: "",
+  gstin: "",
 };
 
 export const mockRooms: MockRoom[] = [
@@ -39,7 +37,7 @@ export const mockRooms: MockRoom[] = [
     name: "Canopy Couple Hut",
     tagline: "Cozy privacy for two in the forest canopy",
     description:
-      "A handcrafted bamboo hut nestled in the forest canopy, made for couples. Wake to mist and birdcall — sample listing for design preview.",
+      "A handcrafted bamboo hut nestled in the forest canopy, made for couples. Wake to mist and birdcall.",
     maxAdults: 2,
     maxChildren: 0,
     basePricePaise: 850_000,
@@ -55,7 +53,7 @@ export const mockRooms: MockRoom[] = [
     name: "Family Bamboo Hut",
     tagline: "Spacious comfort for the whole family",
     description:
-      "A spacious bamboo hut for families, set in a secure estate zone. Sample listing for design preview.",
+      "A spacious bamboo hut for families, set in a secure estate zone.",
     maxAdults: 2,
     maxChildren: 2,
     basePricePaise: 1_200_000,
@@ -70,7 +68,7 @@ export const mockRooms: MockRoom[] = [
     slug: "ridge-view-hut",
     name: "Ridge View Hut",
     tagline: "Western Ghats ridgeline outlook",
-    description: "Elevated hut with long views over the spice slopes. Sample listing for design preview.",
+    description: "Elevated hut with long views over the spice slopes.",
     maxAdults: 2,
     maxChildren: 1,
     basePricePaise: 1_050_000,
@@ -87,7 +85,7 @@ export const mockAddOns: MockAddOn[] = [
     id: "addon-bf",
     slug: "meal-breakfast",
     name: "Breakfast",
-    description: "Daily breakfast at the estate (sample).",
+    description: "Daily breakfast at the estate.",
     pricePaise: 40_000,
     pricingType: "PER_PERSON_PER_NIGHT",
     category: "meal",
@@ -99,7 +97,7 @@ export const mockAddOns: MockAddOn[] = [
     id: "addon-fb",
     slug: "meal-full-board",
     name: "All meals",
-    description: "Breakfast, lunch and dinner (sample).",
+    description: "Breakfast, lunch and dinner.",
     pricePaise: 150_000,
     pricingType: "PER_PERSON_PER_NIGHT",
     category: "meal",
@@ -111,7 +109,7 @@ export const mockAddOns: MockAddOn[] = [
     id: "addon-trek",
     slug: "guided-trek",
     name: "Guided forest trek",
-    description: "Guided trek through estate trails (sample).",
+    description: "Guided trek through estate trails.",
     pricePaise: 80_000,
     pricingType: "PER_PERSON",
     category: "experience",
@@ -123,7 +121,7 @@ export const mockAddOns: MockAddOn[] = [
     id: "addon-spice",
     slug: "spice-walk",
     name: "Spice plantation walk",
-    description: "Walk through the spice plantation (sample).",
+    description: "Walk through the spice plantation.",
     pricePaise: 50_000,
     pricingType: "PER_PERSON",
     category: "experience",
@@ -135,7 +133,7 @@ export const mockAddOns: MockAddOn[] = [
     id: "addon-farm",
     slug: "farm-dairy-visit",
     name: "Farm & dairy visit",
-    description: "Visit the estate farm and dairy (sample).",
+    description: "Visit the estate farm and dairy.",
     pricePaise: 40_000,
     pricingType: "PER_PERSON",
     category: "experience",
@@ -147,7 +145,7 @@ export const mockAddOns: MockAddOn[] = [
     id: "addon-fire",
     slug: "campfire",
     name: "Evening campfire",
-    description: "Campfire evening at the estate (sample).",
+    description: "Campfire evening at the estate.",
     pricePaise: 150_000,
     pricingType: "PER_BOOKING",
     category: "experience",
@@ -159,7 +157,7 @@ export const mockAddOns: MockAddOn[] = [
     id: "addon-4x4",
     slug: "4x4-pickup",
     name: "4x4 pickup from base point",
-    description: "Return 4x4 transfer over the last off-road stretch (sample).",
+    description: "Return 4x4 transfer over the last off-road stretch.",
     pricePaise: 200_000,
     pricingType: "PER_BOOKING",
     category: "transfer",
@@ -169,16 +167,7 @@ export const mockAddOns: MockAddOn[] = [
   },
 ];
 
-export const mockPromos: MockPromo[] = [
-  {
-    id: "promo-demo10",
-    code: "DEMO10",
-    percentOff: 10,
-    amountOffPaise: null,
-    isActive: true,
-    minNights: 1,
-  },
-];
+export const mockPromos: MockPromo[] = [];
 
 export const mockSeasonalRates: MockSeasonalRate[] = [
   {
@@ -203,105 +192,8 @@ export const mockSeasonalRates: MockSeasonalRate[] = [
   },
 ];
 
-/** Dates (check-in) treated as fully sold out for demo empty-state. */
-export const mockSoldOutCheckIns = new Set(["2026-12-24", "2026-12-25", "2026-12-31"]);
+export const mockSoldOutCheckIns = new Set<string>();
 
-export const mockBookings: MockBooking[] = [
-  {
-    id: "bk-1",
-    reference: "MDN-2026-DEMO01",
-    status: "CONFIRMED",
-    paymentStatus: "PARTIAL",
-    checkIn: "2026-11-12",
-    checkOut: "2026-11-15",
-    adults: 2,
-    children: 0,
-    guest: { name: "Asha Menon", email: "asha@example.com", phone: "+91 90000 11111" },
-    roomName: "Canopy Couple Hut",
-    roomTypeId: "room-couple",
-    mealPlan: "FULL_BOARD",
-    subtotalPaise: 2_850_000,
-    taxPaise: 342_000,
-    discountPaise: 0,
-    totalPaise: 3_192_000,
-    amountPaidPaise: 1_596_000,
-    depositPaise: 1_596_000,
-    createdAt: "2026-10-01T10:00:00.000Z",
-  },
-  {
-    id: "bk-2",
-    reference: "MDN-2026-DEMO02",
-    status: "REQUESTED",
-    paymentStatus: "UNPAID",
-    checkIn: "2026-11-20",
-    checkOut: "2026-11-22",
-    adults: 2,
-    children: 1,
-    guest: { name: "Rohan Patel", email: "rohan@example.com", phone: "+91 90000 22222" },
-    roomName: "Family Bamboo Hut",
-    roomTypeId: "room-family",
-    mealPlan: "BREAKFAST",
-    subtotalPaise: 2_560_000,
-    taxPaise: 307_200,
-    discountPaise: 0,
-    totalPaise: 2_867_200,
-    amountPaidPaise: 0,
-    depositPaise: 1_433_600,
-    createdAt: "2026-10-05T08:30:00.000Z",
-    notes: "Pending staff approval (sample).",
-  },
-  {
-    id: "bk-3",
-    reference: "MDN-2026-DEMO03",
-    status: "CANCELLED",
-    paymentStatus: "REFUNDED",
-    checkIn: "2026-10-08",
-    checkOut: "2026-10-10",
-    adults: 2,
-    children: 0,
-    guest: { name: "Priya Nair", email: "priya@example.com", phone: "+91 90000 33333" },
-    roomName: "Ridge View Hut",
-    roomTypeId: "room-ridge",
-    mealPlan: "ROOM_ONLY",
-    subtotalPaise: 2_100_000,
-    taxPaise: 252_000,
-    discountPaise: 210_000,
-    totalPaise: 2_142_000,
-    amountPaidPaise: 0,
-    depositPaise: 1_071_000,
-    createdAt: "2026-09-20T12:00:00.000Z",
-  },
-];
+export const mockBookings: MockBooking[] = [];
 
-export const mockMessages: MockMessage[] = [
-  {
-    id: "msg-1",
-    name: "Karthik S",
-    email: "karthik@example.com",
-    phone: "+91 98888 00001",
-    subject: "Dates in December",
-    body: "Hi — do you have a family hut free around 20 Dec? Sample contact message.",
-    createdAt: "2026-10-08T09:00:00.000Z",
-    isRead: false,
-  },
-  {
-    id: "msg-2",
-    name: "Elena V",
-    email: "elena@example.com",
-    phone: null,
-    subject: "4x4 pickup",
-    body: "Can you arrange pickup from Nagercoil? Sample contact message.",
-    createdAt: "2026-10-07T15:20:00.000Z",
-    isRead: true,
-  },
-];
-
-export const mockDashboard = {
-  arrivalsToday: 1,
-  departuresToday: 0,
-  occupancyPercent: 42,
-  revenueMonthPaise: 18_450_000,
-  pendingRequests: 1,
-  unreadMessages: 1,
-  sampleNote: "All figures are sample data for the design preview.",
-};
+export const mockMessages: MockMessage[] = [];

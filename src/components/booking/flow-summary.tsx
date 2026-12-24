@@ -73,7 +73,6 @@ export function FlowSummary({ search, room, extras, addOns, settings }: FlowSumm
             Hut only, before meals, extras and {settings.gstRatePercent}% GST. The full price is shown on the review
             step.
           </p>
-          {room.isPlaceholder && <p className="mt-2 text-xs text-clay-600">Indicative rate sample</p>}
         </div>
       )}
     </div>

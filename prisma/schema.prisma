@@ -1,0 +1,168 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  REQUESTED
+  HOLD
+  PENDING
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  DECLINED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+enum MealPlan {
+  ROOM_ONLY
+  BREAKFAST
+  FULL_BOARD
+}
+
+enum VehicleType {
+  OWN_4WD
+  REGULAR_NEED_PICKUP
+}
+
+enum PaymentProvider {
+  MANUAL
+  OFFLINE
+  RAZORPAY
+}
+
+enum PaymentRecordStatus {
+  PENDING
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum ManualPayMethod {
+  CASH
+  UPI
+  BANK
+  CARD
+  OTHER
+}
+
+model Booking {
+  id               String         @id
+  reference        String         @unique
+  status           BookingStatus  @default(REQUESTED)
+  paymentStatus    PaymentStatus  @default(UNPAID)
+  checkIn          DateTime       @db.Date
+  checkOut         DateTime       @db.Date
+  adults           Int
+  children         Int            @default(0)
+  guestName        String
+  guestEmail       String
+  guestPhone       String
+  roomName         String
+  roomTypeId       String
+  mealPlan         MealPlan       @default(ROOM_ONLY)
+  addOns           Json           @default("{}")
+  vehicleType      VehicleType?
+  arrivalTime      String?
+  childrenAges     Int[]          @default([])
+  specialRequests  String?
+  subtotalPaise    Int
+  taxPaise         Int
+  discountPaise    Int            @default(0)
+  totalPaise       Int
+  amountPaidPaise  Int            @default(0)
+  depositPaise     Int            @default(0)
+  notes            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  payments         Payment[]
+
+  @@index([status, checkIn, checkOut])
+  @@index([roomTypeId, checkIn, checkOut])
+  @@index([guestEmail])
+}
+
+model Payment {
+  id                 String              @id @default(cuid())
+  bookingId          String
+  booking            Booking             @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amountPaise        Int
+  currency           String              @default("INR")
+  status             PaymentRecordStatus @default(CAPTURED)
+  provider           PaymentProvider     @default(MANUAL)
+  method             ManualPayMethod     @default(OTHER)
+  providerOrderId    String?
+  providerPaymentId  String?
+  providerSignature  String?
+  notes              String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([bookingId])
+  @@index([provider, providerPaymentId])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  body      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  checkIn   DateTime @db.Date
+  checkOut  DateTime @db.Date
+  adults    Int
+  children  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model ImageSlotOverride {
+  slot      String   @id
+  src       String
+  alt       String
+  updatedAt DateTime @updatedAt
+}
+
+model HeroImageOverride {
+  placeId   String   @id
+  src       String?
+  thumb     String?
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryExtra {
+  id        String   @id @default(cuid())
+  src       String
+  alt       String
+  caption   String
+  category  String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

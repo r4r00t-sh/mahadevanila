@@ -1,4 +1,4 @@
-/** Re-export preview pricing helpers (no Prisma). */
+/** Re-export pricing helpers (no Prisma). */
 export {
   calculatePricing as computePreviewQuote,
 } from "@/lib/pricing";

@@ -1,0 +1,17 @@
+.git
+.next
+node_modules
+data/*.json
+data/uploads/*
+!data/.gitkeep
+!data/uploads/.gitkeep
+.env
+.env.*
+!.env.example
+!.env.docker.example
+coverage
+test-results
+playwright-report
+layout-qa
+*.md
+docs

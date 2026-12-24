@@ -32,6 +32,12 @@ export const heroPlaces = [
   },
 ] as const;
 
-export type HeroPlace = (typeof heroPlaces)[number];
+export type HeroPlace = {
+  id: string;
+  label: string;
+  src: string;
+  thumb: string;
+  caption: string;
+};
 
 export const heroDefaultPlaceId = "peaks" as const;

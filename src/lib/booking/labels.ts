@@ -16,8 +16,21 @@ export const VEHICLE_LABELS: Record<VehicleType, string> = {
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus | "NO_SHOW", string> = {
   PENDING: "Awaiting payment",
-  REQUESTED: "Request received",
+  REQUESTED: "Please contact guest",
   HOLD: "On hold",
+  CONFIRMED: "Confirmed",
+  CHECKED_IN: "Checked in",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+  DECLINED: "Declined",
+  EXPIRED: "Expired",
+  NO_SHOW: "No-show",
+};
+
+export const GUEST_BOOKING_STATUS_LABELS: Record<BookingStatus | "NO_SHOW", string> = {
+  PENDING: "Request received",
+  REQUESTED: "Request received",
+  HOLD: "Request received",
   CONFIRMED: "Confirmed",
   CHECKED_IN: "Checked in",
   COMPLETED: "Completed",

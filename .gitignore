@@ -58,3 +58,9 @@ next-env.d.ts
 # local layout QA screenshots
 /layout-qa
 .env.admin-credentials.local
+
+# leftover JSON store files and uploaded photos
+/data/*.json
+/data/uploads/*
+!/data/.gitkeep
+!/data/uploads/.gitkeep

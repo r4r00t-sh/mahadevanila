@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { siteConfig } from "@/config/site";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 export default function AdminLoginPage() {
   return (
@@ -18,7 +18,7 @@ export default function AdminLoginPage() {
           className="mx-auto h-16 w-auto object-contain"
           priority
         />
-        <h1 className="mt-4 mb-6 text-center text-sm text-forest-900/60">Admin sign in</h1>
+        <h1 className="mt-4 mb-6 text-center text-sm text-forest-900/60">Team sign in</h1>
         <Suspense>
           <LoginForm />
         </Suspense>

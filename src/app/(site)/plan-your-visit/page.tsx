@@ -112,7 +112,6 @@ const faqs: AccordionItem[] = [
   {
     id: "screens",
     title: "Will I be able to work remotely?",
-    // sample mobile signal / Wi-Fi availability before adding specifics
     content: (
       <p>
         The retreat is designed as a quiet, screen-free escape, and we gently suggest leaving the work laptop behind.

@@ -79,6 +79,3 @@ export function offlineCheckoutConfig(settings: Settings = mockSettings, degrade
   };
 }
 
-export function onlineCheckoutConfig(): CheckoutConfig {
-  return { provider: "razorpay", keyId: "rzp_test_sample_preview" };
-}

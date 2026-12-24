@@ -153,7 +153,7 @@ export function GuestStep({ childrenCount, defaultValues, onBack, onComplete }: 
                 {VEHICLE_LABELS[value]}
                 {value === "REGULAR_NEED_PICKUP" && (
                   <span className="mt-1 block text-sm text-forest-900/65">
-                    We&apos;ll add the 4x4 pickup from the base point to your booking.{" "}
+                    We will arrange the 4x4 pickup from the base point after we contact you.{" "}
                     <Link href="/getting-here" target="_blank" className={inlineLink}>
                       Getting here
                     </Link>
@@ -218,7 +218,7 @@ export function GuestStep({ childrenCount, defaultValues, onBack, onComplete }: 
           Back
         </Button>
         <Button type="submit" size="lg" disabled={isSubmitting}>
-          Review booking
+          Review and send
         </Button>
       </div>
     </form>

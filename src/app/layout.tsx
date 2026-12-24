@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import { ConsentBanner } from "@/components/analytics/consent-banner";
 import { GoogleAnalytics } from "@/components/analytics/ga";
+import { ImageSlotsProvider } from "@/components/images/image-provider";
 import { siteConfig } from "@/config/site";
+import { resolveImageSlots } from "@/lib/store/images";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -35,21 +37,21 @@ export const metadata: Metadata = {
   category: "travel",
   formatDetection: { telephone: false, email: false, address: false },
   robots: {
-    index: false,
-    follow: false,
-    googleBot: { index: false, follow: false },
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: siteConfig.brand.name,
-    title: `${defaultTitle} (design preview)`,
+    title: defaultTitle,
     description: siteConfig.description,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${defaultTitle} (design preview)`,
+    title: defaultTitle,
     description: siteConfig.description,
   },
 };
@@ -58,11 +60,12 @@ export const viewport: Viewport = {
   themeColor: "#0f2a1e",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const slots = await resolveImageSlots();
   return (
     <html lang="en-IN" className={`${fraunces.variable} ${manrope.variable} antialiased`}>
       <body className="min-h-dvh">
-        {children}
+        <ImageSlotsProvider value={slots}>{children}</ImageSlotsProvider>
         <GoogleAnalytics />
         <ConsentBanner />
       </body>

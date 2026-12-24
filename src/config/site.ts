@@ -1,19 +1,10 @@
-/**
- * Central brand & site configuration.
- *
- * CLIENT CONFIRMATION NEEDED:
- * - Brochure uses "Chengamal" / "Chengamal Estate" in places; display brand is Maha Devanila.
- * - Contact phone, WhatsApp, email, and social links are placeholders.
- * - Map coordinates for estate and 4x4 base point are placeholders.
- * - GST rate, deposit %, check-in/out times are configurable defaults.
- */
+/** Central brand and site configuration. Override public URLs and contact via environment variables. */
 
 export const siteConfig = {
   brand: {
     name: "Maha Devanila",
     tagline: "Forest retreat",
     alternateNames: ["Maha Deva Nila"] as const,
-    /** Brochure also refers to "Chengamal" / "Chengamal Estate" — confirm preferred estate name before launch */
     estateName: "Maha Devanila",
     brochureEstateAliases: ["Chengamal", "Chengamal Estate"] as const,
     legalEntity: "Mahimaha Deva Nila Gurukulam Pvt. Ltd.",
@@ -35,18 +26,17 @@ export const siteConfig = {
     full: "Mahendragiri Thidal, Thovalai Taluk, Kanyakumari District, Tamil Nadu",
   },
 
-  /** sample contact details before launch */
   contact: {
-    phone: process.env.NEXT_PUBLIC_PHONE ?? "+91 98765 43210",
-    whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "919876543210",
-    email: process.env.NEXT_PUBLIC_EMAIL ?? "stay@mahadevanila.example",
+    phone: process.env.NEXT_PUBLIC_PHONE ?? "",
+    whatsapp: process.env.NEXT_PUBLIC_WHATSAPP ?? "",
+    email: process.env.NEXT_PUBLIC_EMAIL ?? "",
     social: {
       instagram: process.env.NEXT_PUBLIC_INSTAGRAM ?? "",
       facebook: process.env.NEXT_PUBLIC_FACEBOOK ?? "",
     },
   },
 
-  /** sample coordinates for map embed */
+  /** Map coordinates — override with NEXT_PUBLIC_ESTATE_LAT / LNG. */
   geo: {
     estate: {
       lat: Number(process.env.NEXT_PUBLIC_ESTATE_LAT ?? 8.35),
@@ -56,7 +46,7 @@ export const siteConfig = {
     basePoint: {
       lat: Number(process.env.NEXT_PUBLIC_BASE_POINT_LAT ?? 8.34),
       lng: Number(process.env.NEXT_PUBLIC_BASE_POINT_LNG ?? 77.53),
-      label: "4x4 Pickup Base Point (sample location)",
+      label: "4x4 Pickup Base Point",
     },
   },
 
@@ -85,12 +75,9 @@ export const siteConfig = {
   booking: {
     timezone: "Asia/Kolkata",
     currency: "INR",
-    /** sample GST rate */
     gstRatePercent: Number(process.env.NEXT_PUBLIC_GST_RATE ?? 12),
-    /** sample deposit percentage (0 = pay in full) */
     depositPercent: Number(process.env.NEXT_PUBLIC_DEPOSIT_PERCENT ?? 50),
     holdMinutes: Number(process.env.BOOKING_HOLD_MINUTES ?? 15),
-    /** sample check-in / check-out */
     checkInTime: process.env.NEXT_PUBLIC_CHECK_IN ?? "14:00",
     checkOutTime: process.env.NEXT_PUBLIC_CHECK_OUT ?? "11:00",
     minStayNights: 1,

@@ -18,7 +18,10 @@ export const galleryCategories = [
 type CategoryId = Exclude<(typeof galleryCategories)[number]["id"], "all">;
 
 export type GalleryItem = {
-  slot: ImageSlot;
+  id?: string;
+  slot?: ImageSlot;
+  src?: string;
+  alt?: string;
   category: CategoryId;
   ratio: "portrait" | "landscape" | "square";
   caption: string;
@@ -61,11 +64,12 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
       <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3 xl:columns-4 md:gap-5">
         {visible.map((item, index) => (
-          <li key={`${item.slot}-${index}`} className="mb-4 break-inside-avoid md:mb-5">
+          <li key={item.id ?? `${item.slot}-${index}`} className="mb-4 break-inside-avoid md:mb-5">
             <figure>
               <ForestImage
                 slot={item.slot}
-                alt={item.caption}
+                src={item.src}
+                alt={item.alt ?? item.caption}
                 className={cn("rounded-[1.25rem]", ratioClass[item.ratio])}
                 sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
               />

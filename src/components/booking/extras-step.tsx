@@ -82,7 +82,6 @@ export function ExtrasStep({ addOns, guests, value, onChange }: ExtrasStepProps)
                     <span className="font-medium text-forest-900">{option.label}</span>
                   </span>
                   <span className="pl-7 text-sm text-forest-900/65">{option.price}</span>
-                  {option.addOn?.isPlaceholder && <span className="pl-7 text-xs text-clay-600">sample price</span>}
                 </label>
               );
             })}
@@ -150,7 +149,6 @@ export function ExtrasStep({ addOns, guests, value, onChange }: ExtrasStepProps)
                         <p className="text-xs text-forest-900/60">{PRICING_LABEL[addOn.pricingType]}</p>
                       </>
                     )}
-                    {addOn.isPlaceholder && !addOn.isIncluded && <p className="text-xs text-clay-600">sample price</p>}
                   </div>
                 </div>
               </li>
@@ -159,8 +157,8 @@ export function ExtrasStep({ addOns, guests, value, onChange }: ExtrasStepProps)
           {experiences.length === 0 && <li className="text-forest-900/60">No extras are available online right now.</li>}
         </ul>
         <p className="mt-4 text-sm text-forest-900/60">
-          The last stretch to the estate is a 4x4-only trail. You&apos;ll tell us how you&apos;re arriving in the next
-          step, and we&apos;ll add the 4x4 pickup if you need it.
+          The last stretch to the estate is a 4x4-only trail. You will tell us how you are arriving in the next step,
+          and we will arrange the pickup after we contact you.
         </p>
       </fieldset>
     </div>
